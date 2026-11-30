@@ -894,6 +894,7 @@ MonoBehaviour:
   leftBorderLODGroup: {fileID: 205000010103617574}
   meshBarrierRight: {fileID: 33000012267924608}
   rightBorderLODGroup: {fileID: 205000010222463290}
+  treePrefab: {fileID: 1000013853158514, guid: d0ddcdc796431544eb1552df22c7b105, type: 2}
   outgoingConnectors: []
 --- !u!205 &205000010103617574
 LODGroup:

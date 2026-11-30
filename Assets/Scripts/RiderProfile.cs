@@ -18,7 +18,7 @@ public class RiderProfile : ScriptableObject
     [Range(1f, 120f)]
     public float legResponsiveness = 20f;
 
-    [Range(80, 300f)]
+    [Range(80, 1000f)]
 	public float torqueEffect = 100f;
 
 	[Range(1f, 30f)]

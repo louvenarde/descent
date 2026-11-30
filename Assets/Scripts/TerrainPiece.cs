@@ -44,12 +44,21 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     LODGroup rightBorderLODGroup;
 
+	[SerializeField]
+	private GameObject treePrefab;
+
     [SerializeField]
     List<Connector> outgoingConnectors;
 
 	public Connector OutgoingConnector { get { return outgoingConnectors [0]; } }
 
 #if UNITY_EDITOR
+	[SerializeField]
+	private List<GameObject> activeTreesLeft = new List<GameObject>();
+
+	[SerializeField]
+	private List<GameObject> activeTreesRight = new List<GameObject>();
+
     public void Build(TerrainPiece previousPiece, TerrainPieceInputData inputData, BezierSpline spline, int index)
     {
         outgoingConnectors = new List<Connector>();
@@ -83,6 +92,7 @@ public class TerrainPiece : MonoBehaviour
 				for (int lod = 0; lod < borderLods.Length; lod++) {
 					Mesh borderTest = new Mesh ();
 					CreateBorder (borderTest, borderInputData[side], spline, previousPiece, index, lod, isLeft[side]);
+					PlaceTrees(borderTest, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
 					borderLods [lod].renderers [0].GetComponent<MeshFilter> ().sharedMesh = borderTest;
 				}
 
@@ -282,7 +292,57 @@ public class TerrainPiece : MonoBehaviour
         }
 
         GenerateMesh(inMesh, points, uv0, nbQuadWidth, nbQuadLength, leftSide);
-    }
+	}
+
+	private void PlaceTrees(Mesh onMesh, float density01, bool leftSide)
+	{
+		List<GameObject> activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
+
+		for (int i = 0; i < activeTreesOnThisSide.Count; i++ ) {
+			DestroyImmediate (activeTreesOnThisSide[i].gameObject);
+		}
+
+		activeTreesOnThisSide.Clear ();
+
+
+		if (density01 >= 0f && treePrefab) {
+
+			List<Vector2> sidePos = leftSide ? outgoingConnectors.Last().leftSide : outgoingConnectors.Last().rightSide;
+			List<Vector3> points = new List<Vector3>();
+			List<Vector3> normals = new List<Vector3>();
+
+			int nbVertLength = sidePos.Count;
+			int nbQuadLength = nbVertLength - 1;
+
+			int sideCount = onMesh.vertexCount/nbVertLength;
+
+			for (int x = nbVertLength/2; x < nbVertLength; x++) {
+				for (int y = 0; y < sideCount; y++) {
+					int i = x * sideCount + y;
+
+					Vector3 normal = onMesh.normals [i];
+					if (normal.y > 0.75f) {
+						float r = UnityEngine.Random.value;
+						if (r < density01) {
+
+							// Place tree
+							Vector3 position = onMesh.vertices [i];
+							GameObject tree = UnityEngine.Object.Instantiate (treePrefab, transform) as GameObject;
+							if (tree) {
+								tree.transform.localPosition = position;
+								tree.transform.up = Vector3.up;
+								tree.gameObject.SetActive (true);
+
+								activeTreesOnThisSide.Add (tree);
+							}
+						}
+					}
+				}
+			}
+		}
+
+	}
+
 
     private Vector3 ApplySpline(BezierSpline spline, float splineLocation, Vector2 localPos)
     {

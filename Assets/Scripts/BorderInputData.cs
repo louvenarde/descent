@@ -13,7 +13,8 @@ public class BorderInputData
 	[Range(0, 20)]
 	public float height = 1;
 
-	public float treeDensity = 0f;
+	[Range(0f, 1f)]
+	public float treeDensity = 1f;
 
 	public AnimationCurve curveNormalized = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 }
