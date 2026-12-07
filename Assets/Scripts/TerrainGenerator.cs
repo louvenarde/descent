@@ -101,9 +101,9 @@ public class TerrainGenerator : MonoBehaviour
 
     public void InsertPieceAfter(int pos)
     {
-        TerrainPieceInputData data = new TerrainPieceInputData();
-        data.exitWidthMeters = terrainDefinition[pos].exitWidthMeters;
-        data.valleyCurveNormalized = new AnimationCurve(terrainDefinition[pos].valleyCurveNormalized.keys);
+        TerrainPieceInputData data = new TerrainPieceInputData(terrainDefinition[pos]);
+        data.detached = false;
+
         terrainDefinition.Insert(pos + 1, data);
         spline.InsertCurve(pos + 1);
         Rebuild();

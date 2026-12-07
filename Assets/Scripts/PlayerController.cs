@@ -330,6 +330,7 @@ public class PlayerController : MonoBehaviour
             if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock)
             {
                 output = Vector3.ClampMagnitude(leftStick, 1f);
+                return output;
             }
 #endif
             if (input != null)
@@ -351,6 +352,7 @@ public class PlayerController : MonoBehaviour
             if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock)
             {
                 output = Vector3.ClampMagnitude(rightStick, 1f);
+                return output;
             }
 #endif
             if (input != null)

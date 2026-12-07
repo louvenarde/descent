@@ -17,4 +17,15 @@ public class BorderInputData
 	public float treeDensity = 1f;
 
 	public AnimationCurve curveNormalized = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
+	public BorderInputData() { }
+
+	public BorderInputData(BorderInputData other)
+	{
+		nbQuadWidth = other.nbQuadWidth;
+		width = other.width;
+		height = other.height;
+		curveNormalized = new AnimationCurve(other.curveNormalized.keys);
+		treeDensity = other.treeDensity;
+	}
 }

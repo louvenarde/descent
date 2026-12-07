@@ -75,7 +75,7 @@ public class Level : MonoBehaviour {
 
 		if (!endGate) {
 			endGate = Gate.Instantiate (gatePrefab, this.transform) as Gate;
-			endGate.SetGateConnector(generator.Pieces[generator.Pieces.Count-2].OutgoingConnector);
+			endGate.SetGateConnector(generator.Pieces[Mathf.Max(0, generator.Pieces.Count-2)].OutgoingConnector);
 		}
 
 		endGate.name = "END GATE";

@@ -29,4 +29,21 @@ public class TerrainPieceInputData
 
     public BorderInputData leftBorder;
     public BorderInputData rightBorder;
+
+    public TerrainPieceInputData() { }
+
+    public TerrainPieceInputData(TerrainPieceInputData other)
+    {
+        leftBorder = new BorderInputData(other.leftBorder);
+        rightBorder = new BorderInputData(other.rightBorder);
+
+        nbQuadWidth = other.nbQuadWidth;
+        nbQuadLength = other.nbQuadLength;
+        exitWidthMeters = other.exitWidthMeters;
+        connectorInfluencePercent = other.connectorInfluencePercent;
+        valleyDepth = other.valleyDepth;
+        treeDensity = other.treeDensity;
+        detached = other.detached;
+        valleyCurveNormalized = new AnimationCurve(other.valleyCurveNormalized.keys);
+    }
 }

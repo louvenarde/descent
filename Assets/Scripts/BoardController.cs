@@ -233,8 +233,8 @@ public class BoardController : MonoBehaviour
     {
 			boardBody.AddForce (
 				boardBody.transform.forward
-				* currentBodyEffect.steepnessVelocityMultiplier
-				* noseDiveTendency
+				* currentBodyEffect.steepnessVelocityMultiplier * 3.6f
+				//* noseDiveTendency
 				* Time.deltaTime,
 				ForceMode.Acceleration
 			);
