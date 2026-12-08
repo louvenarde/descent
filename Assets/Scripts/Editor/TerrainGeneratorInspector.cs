@@ -34,7 +34,8 @@ public class TerrainGeneratorInspector : Editor
 
             EditorGUILayout.BeginHorizontal();
             elementProp.isExpanded = EditorGUILayout.Foldout(elementProp.isExpanded, "Terrain Piece " + i);
-            if (GUILayout.Button("Insert after", EditorStyles.miniButtonLeft, GUILayout.Width(70f)))
+
+            if (GUILayout.Button((i == terrainGenerator.terrainDefinition.Count - 1) ? "Insert after" : "Split piece", EditorStyles.miniButtonLeft, GUILayout.Width(70f)))
             {
                 Undo.RecordObjects(new Object[] { target, terrainGenerator.spline }, "Insert terrain piece");
                 terrainGenerator.InsertPieceAfter(i);

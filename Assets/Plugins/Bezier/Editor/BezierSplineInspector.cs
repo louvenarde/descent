@@ -17,63 +17,79 @@ public class BezierSplineInspector : Editor
 
     private BezierSpline spline;
     private Transform handleTransform;
-    private int selectedIndex = -1;
 
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
-
         spline = target as BezierSpline;
-        if (GUILayout.Button("Append point at the end"))
-        {
-            Undo.RecordObject(spline, "Append point");
-            spline.AddCurve();
-            EditorUtility.SetDirty(spline);
-        }
 
-        if (selectedIndex >= 0 && selectedIndex < spline.ControlPointCount)
+        if (spline.noEditor)
         {
-            EditorGUILayout.LabelField("Selected Point:");
-            EditorGUI.indentLevel++;
-            DrawSelectedPointInspector();
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Space(15);
-            if (GUILayout.Button("Add segment after this point"))
+            if (spline.selectedIndex >= 0 && spline.selectedIndex < spline.ControlPointCount)
             {
-                Undo.RecordObject(spline, "Insert Curve");
-                spline.InsertCurve((selectedIndex + 1) / 3);
+                EditorGUILayout.LabelField("Selected Point: " + spline.selectedIndex);
+                EditorGUI.indentLevel++;
+                DrawSelectedPointInspector();
+                EditorGUI.indentLevel--;
+            }
+            else
+            {
+                EditorGUILayout.HelpBox("Another script is in charge of the Bezier Spline, only selected point details will be shown.", MessageType.None);
+            }
+        }
+        else
+        {
+            DrawDefaultInspector();
+
+            if (GUILayout.Button("Append point at the end"))
+            {
+                Undo.RecordObject(spline, "Append point");
+                spline.AddCurve();
                 EditorUtility.SetDirty(spline);
             }
-            if (GUILayout.Button("Remove selected point"))
+
+            if (spline.selectedIndex >= 0 && spline.selectedIndex < spline.ControlPointCount)
             {
-                Undo.RecordObject(spline, "Remove Point");
-                spline.RemoveCurve((selectedIndex + 1) / 3);
-                EditorUtility.SetDirty(spline);
+                EditorGUILayout.LabelField("Selected Point: " + spline.selectedIndex);
+                EditorGUI.indentLevel++;
+                DrawSelectedPointInspector();
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Space(15);
+                if (GUILayout.Button("Add segment after this point"))
+                {
+                    Undo.RecordObject(spline, "Insert Curve");
+                    spline.InsertCurve((spline.selectedIndex + 1) / 3);
+                    EditorUtility.SetDirty(spline);
+                }
+                if (GUILayout.Button("Remove selected point"))
+                {
+                    Undo.RecordObject(spline, "Remove Point");
+                    spline.RemoveCurve((spline.selectedIndex + 1) / 3);
+                    EditorUtility.SetDirty(spline);
+                }
+                GUILayout.EndHorizontal();
+
+                EditorGUI.indentLevel--;
             }
-            GUILayout.EndHorizontal();
-
-            EditorGUI.indentLevel--;
         }
-
     }
 
     private void DrawSelectedPointInspector()
     {
         EditorGUI.BeginChangeCheck();
-        Vector3 point = EditorGUILayout.Vector3Field("Position", spline.GetControlPoint(selectedIndex));
+        Vector3 point = EditorGUILayout.Vector3Field("Position", spline.GetControlPoint(spline.selectedIndex));
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(spline, "Move Point");
             EditorUtility.SetDirty(spline);
-            spline.SetControlPoint(selectedIndex, point);
+            spline.SetControlPoint(spline.selectedIndex, point);
         }
         EditorGUI.BeginChangeCheck();
-        BezierSpline.PointMode mode = (BezierSpline.PointMode)EditorGUILayout.EnumPopup("Mode", spline.GetControlPointMode(selectedIndex));
+        BezierSpline.PointMode mode = (BezierSpline.PointMode)EditorGUILayout.EnumPopup("Mode", spline.GetControlPointMode(spline.selectedIndex));
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(spline, "Change Point Mode");
-            spline.SetControlPointMode(selectedIndex, mode);
+            spline.SetControlPointMode(spline.selectedIndex, mode);
             EditorUtility.SetDirty(spline);
         }
     }
@@ -92,14 +108,14 @@ public class BezierSplineInspector : Editor
 
             Handles.color = Color.gray;
 
-            int node = (selectedIndex + 1) / 3 * 3;
-            if (selectedIndex >= 0 && node >= i - 1 && node <= i)
+            int node = (spline.selectedIndex + 1) / 3 * 3;
+            if (spline.selectedIndex >= 0 && node >= i - 1 && node <= i)
                 Handles.color = Color.yellow;
 
             Handles.DrawLine(p0, p1);
 
             Handles.color = Color.gray;
-            if (selectedIndex >= 0 && node >= i + 1 && node <= i + 2)
+            if (spline.selectedIndex >= 0 && node >= i + 1 && node <= i + 2)
                 Handles.color = Color.yellow;
             Handles.DrawLine(p2, p3);
 
@@ -143,9 +159,9 @@ public class BezierSplineInspector : Editor
             Handles.color = Color.red;
         }
 
-        if (selectedIndex >= 0)
+        if (spline.selectedIndex >= 0)
         {
-            int node = (selectedIndex + 1) / 3 * 3;
+            int node = (spline.selectedIndex + 1) / 3 * 3;
             if (node >= index - 1 && node <= index + 1)
             {
                 capFunction = Handles.DotCap;
@@ -154,10 +170,10 @@ public class BezierSplineInspector : Editor
 
         if (Handles.Button(point, Quaternion.LookRotation(Camera.current.transform.forward), size * handleSize, size * pickSize, capFunction))
         {
-            selectedIndex = index;
+            spline.selectedIndex = index;
             Repaint();
         }
-        if (selectedIndex == index)
+        if (spline.selectedIndex == index)
         {
             EditorGUI.BeginChangeCheck();
 

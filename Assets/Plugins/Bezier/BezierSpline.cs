@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Networking.Types;
 
@@ -22,6 +23,14 @@ public class BezierSpline : MonoBehaviour
     public HashSet<int> dirty = new HashSet<int>();
 
     public bool debugShowDirection = false;
+
+#if UNITY_EDITOR
+    [NonSerialized]
+    public bool noEditor = false;
+
+    [NonSerialized]
+    public int selectedIndex = -1;
+#endif
 
     public int ControlPointCount
     {
@@ -69,14 +78,13 @@ public class BezierSpline : MonoBehaviour
     private void EnforceMode(int index)
     {
         int modeIndex = (index + 1) / 3;
-        dirty.Add(modeIndex);
-        if (index % 3 == 0) dirty.Add(modeIndex - 1);
         PointMode mode = modes[modeIndex];
+        if (index % 3 != 2 || mode != PointMode.Free) dirty.Add(modeIndex);
+        if (index % 3 != 1 || mode != PointMode.Free) dirty.Add(modeIndex - 1);
         if (mode == PointMode.Free || (modeIndex == 0 || modeIndex == modes.Count - 1))
         {
             return;
         }
-        dirty.Add(modeIndex - 1);
 
         int middleIndex = modeIndex * 3;
         int fixedIndex, enforcedIndex;
@@ -189,6 +197,7 @@ public class BezierSpline : MonoBehaviour
 
         modes.Add(modes[modes.Count - 1]);
         EnforceMode(points.Count - 4);
+        selectedIndex = points.Count - 1;
     }
 
     public void InsertCurve(int index)
@@ -208,6 +217,7 @@ public class BezierSpline : MonoBehaviour
 
         modes.Insert(index + 1, modes[index]);
         EnforceMode((index - 1) * 3 + 2);
+        selectedIndex = index * 3;
     }
 
     public void RemoveCurve(int index)

@@ -48,6 +48,7 @@ public class TerrainGenerator : MonoBehaviour
     private void OnEnable()
     {
         spline = GetComponent<BezierSpline>();
+        spline.noEditor = true;
         Undo.undoRedoPerformed += Rebuild;
     }
 
@@ -90,6 +91,11 @@ public class TerrainGenerator : MonoBehaviour
             Build(i);
         dirty.Clear();
         spline.dirty.Clear();
+        
+        for(int i = pieces.Count - 1; i >= terrainDefinition.Count; i--) {
+            DestroyImmediate(pieces[i].gameObject);
+            pieces.RemoveAt(i);
+        }
     }
 
     [ContextMenu("Destroy and rebuild")]
