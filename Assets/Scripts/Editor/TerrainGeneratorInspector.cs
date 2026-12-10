@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+﻿using System.Linq;
+using UnityEditor;
 using UnityEngine;
 
 [CustomEditor(typeof(TerrainGenerator))]
@@ -84,6 +85,55 @@ public class TerrainGeneratorInspector : Editor
             terrainGenerator.Rebuild();
         if (GUILayout.Button("Destroy & Rebuild"))
             terrainGenerator.DestroyAndRebuild();
+    }
+
+    private void OnSceneGUI()
+    {
+        return; // deactivated for now, need more work to make it usable
+        if (!Selection.activeGameObject) return;
+        TerrainGenerator terrainGenerator = target as TerrainGenerator;
+        var terrainProp = serializedObject.FindProperty("terrainDefinition");
+
+        TerrainPiece piece = Selection.activeGameObject.GetComponentInParent<TerrainPiece>();
+        if(piece)
+        {
+            float splinePos = (piece.Index + 0.5f) / terrainGenerator.spline.CurveCount;
+            Vector3 borderDirection = terrainGenerator.spline.GetRight(splinePos, Vector3.up);
+
+            serializedObject.Update();
+            EditorGUI.BeginChangeCheck();
+            {
+                Vector3 worldPos = terrainGenerator.spline.GetPoint(splinePos) - borderDirection * 80.0f;
+                Vector2 camPos = HandleUtility.WorldToGUIPoint(worldPos);
+
+                Handles.BeginGUI();
+                GUILayout.BeginArea(new Rect(Mathf.Floor(camPos.x - 150), Mathf.Floor(camPos.y), 300, 120), "Left Border", GUI.skin.window);
+                DrawChildProperties(terrainProp.GetArrayElementAtIndex(piece.Index).FindPropertyRelative("leftBorder"));
+                GUILayout.EndArea();
+                Handles.EndGUI();
+            }
+
+            {
+                Vector3 worldPos = terrainGenerator.spline.GetPoint(splinePos) + borderDirection * 80.0f;
+                Vector2 camPos = HandleUtility.WorldToGUIPoint(worldPos);
+        
+                Handles.BeginGUI();
+                GUILayout.BeginArea(new Rect(Mathf.Floor(camPos.x - 150), Mathf.Floor(camPos.y), 300, 120), "Right Border", GUI.skin.window);
+                DrawChildProperties(terrainProp.GetArrayElementAtIndex(piece.Index).FindPropertyRelative("rightBorder"));
+                GUILayout.EndArea();
+                Handles.EndGUI();
+            }
+
+            if (EditorGUI.EndChangeCheck())
+            {
+                terrainGenerator.dirty.Add(piece.Index - 1);
+                terrainGenerator.dirty.Add(piece.Index);
+                terrainGenerator.dirty.Add(piece.Index + 1);
+                EditorUtility.SetDirty(terrainGenerator);
+            }
+
+            serializedObject.ApplyModifiedProperties();
+        }
     }
 
     public void DrawChildProperties(SerializedProperty elementProp)

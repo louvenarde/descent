@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking.Types;
 
-public class BezierSpline : MonoBehaviour
+[ExecuteInEditMode]
+public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
 {
     public enum PointMode
     {
@@ -17,14 +20,17 @@ public class BezierSpline : MonoBehaviour
     private List<Vector3> points;
 
     [SerializeField]
-    private List<PointMode> modes;
+    private List<float> bankings;
 
-    [NonSerialized]
-    public HashSet<int> dirty = new HashSet<int>();
+    [SerializeField]
+    private List<PointMode> modes;
 
     public bool debugShowDirection = false;
 
 #if UNITY_EDITOR
+    [NonSerialized]
+    public HashSet<int> dirty = new HashSet<int>();
+
     [NonSerialized]
     public bool noEditor = false;
 
@@ -40,47 +46,94 @@ public class BezierSpline : MonoBehaviour
         }
     }
 
-    public Vector3 GetControlPoint(int index)
+    public int CurveCount
     {
-        return points[index];
+        get
+        {
+            return (points.Count - 1) / 3;
+        }
     }
 
-    public void SetControlPoint(int index, Vector3 point)
+    public int PointIndexToNodeIndex(int pointIndex)
     {
-        if (index % 3 == 0)
+        return (pointIndex + 1) / 3;
+    }
+
+    public void OnBeforeSerialize() { }
+    public void OnAfterDeserialize() {
+        // it is required that bankings, modes & points count are in sync with each other
+        // since banking was added later we populate the list with a default value if the banking is empty
+        if (bankings.Count < modes.Count)
+            bankings.AddRange(Enumerable.Repeat<float>(0, modes.Count - bankings.Count));
+    }
+
+    public Vector3 GetControlPoint(int pointIndex)
+    {
+        return points[pointIndex];
+    }
+
+    public void SetControlPoint(int pointIndex, Vector3 point)
+    {
+        if (pointIndex % 3 == 0)
         {
-            Vector3 delta = point - points[index];
-            if (index > 0)
+            Vector3 delta = point - points[pointIndex];
+            if (pointIndex > 0)
             {
-                points[index - 1] += delta;
+                points[pointIndex - 1] += delta;
             }
-            if (index + 1 < points.Count)
+            if (pointIndex + 1 < points.Count)
             {
-                points[index + 1] += delta;
+                points[pointIndex + 1] += delta;
             }
         }
-        points[index] = point;
-        EnforceMode(index);
+        points[pointIndex] = point;
+        EnforceMode(pointIndex);
     }
 
-    public PointMode GetControlPointMode(int index)
+    public void SetControlPoints(int pointIndex, Vector3 point)
     {
-        return modes[(index + 1) / 3];
+        Vector3 delta = point - points[pointIndex];
+        for (int i = pointIndex - 1; i < points.Count; i++)
+        {
+            points[i] += delta;
+
+            int modeIndex = PointIndexToNodeIndex(i);
+            dirty.Add(modeIndex);
+        }
+
+        EnforceMode(pointIndex);
     }
 
-    public void SetControlPointMode(int index, PointMode mode)
+    public float GetBanking(int pointIndex)
     {
-        int modeIndex = (index + 1) / 3;
-        modes[modeIndex] = mode;
-        EnforceMode(index);
+        return bankings[PointIndexToNodeIndex(pointIndex)];
     }
 
-    private void EnforceMode(int index)
+    public void SetBanking(int pointIndex, float banking)
     {
-        int modeIndex = (index + 1) / 3;
+        int bankingIndex = PointIndexToNodeIndex(pointIndex);
+        bankings[bankingIndex] = banking;
+        dirty.Add(bankingIndex - 1);
+        dirty.Add(bankingIndex);
+    }
+
+    public PointMode GetControlPointMode(int pointIndex)
+    {
+        return modes[PointIndexToNodeIndex(pointIndex)];
+    }
+
+    public void SetControlPointMode(int pointIndex, PointMode mode)
+    {
+        modes[PointIndexToNodeIndex(pointIndex)] = mode;
+        EnforceMode(pointIndex);
+    }
+
+    private void EnforceMode(int pointIndex)
+    {
+        int modeIndex = PointIndexToNodeIndex(pointIndex);
         PointMode mode = modes[modeIndex];
-        if (index % 3 != 2 || mode != PointMode.Free) dirty.Add(modeIndex);
-        if (index % 3 != 1 || mode != PointMode.Free) dirty.Add(modeIndex - 1);
+        if (pointIndex % 3 != 2 || mode != PointMode.Free) dirty.Add(modeIndex);
+        if (pointIndex % 3 != 1 || mode != PointMode.Free) dirty.Add(modeIndex - 1);
         if (mode == PointMode.Free || (modeIndex == 0 || modeIndex == modes.Count - 1))
         {
             return;
@@ -88,7 +141,7 @@ public class BezierSpline : MonoBehaviour
 
         int middleIndex = modeIndex * 3;
         int fixedIndex, enforcedIndex;
-        if (index <= middleIndex)
+        if (pointIndex <= middleIndex)
         {
             fixedIndex = middleIndex - 1;
             if (fixedIndex < 0)
@@ -122,14 +175,6 @@ public class BezierSpline : MonoBehaviour
             enforcedTangent = enforcedTangent.normalized * Vector3.Distance(middle, points[enforcedIndex]);
         }
         points[enforcedIndex] = middle + enforcedTangent;
-    }
-
-    public int CurveCount
-    {
-        get
-        {
-            return (points.Count - 1) / 3;
-        }
     }
 
     public Vector3 GetPoint(float t)
@@ -173,15 +218,31 @@ public class BezierSpline : MonoBehaviour
         return GetVelocity(t).normalized;
     }
 
+    public float GetBankingAt(float t)
+    {
+        t = Mathf.Clamp01(t) * CurveCount;
+        int i = (int)t;
+        t -= i;
+
+        if (i < 0) return bankings.First();
+        else if (i >= bankings.Count - 1) return bankings.Last();
+        else return Mathf.Lerp(bankings[i], bankings[i + 1], t);
+    }
+
     public Vector3 GetRight(float t, Vector3 globalUp)
     {
-        return Vector3.Cross(globalUp, GetForward(t)).normalized;
+        Vector3 forward = GetForward(t);
+        Vector3 up = Vector3.Cross(forward, Vector3.Cross(globalUp, forward)).normalized;
+        up = Quaternion.AngleAxis(GetBankingAt(t), GetForward(t)) * up;
+
+        return Vector3.Cross(up, forward).normalized;
     }
 
     public Vector3 GetUp(float t, Vector3 globalUp)
     {
         Vector3 forward = GetForward(t);
-        return Vector3.Cross(forward, Vector3.Cross(globalUp, forward)).normalized;
+        Vector3 res = Vector3.Cross(forward, Vector3.Cross(globalUp, forward)).normalized;
+        return res = Quaternion.AngleAxis(GetBankingAt(t), GetForward(t)) * res;
     }
 
     public void AddCurve()
@@ -195,6 +256,7 @@ public class BezierSpline : MonoBehaviour
         point += forward * 5;
         points.Add(point);
 
+        bankings.Add(bankings[bankings.Count - 1]);
         modes.Add(modes[modes.Count - 1]);
         EnforceMode(points.Count - 4);
         selectedIndex = points.Count - 1;
@@ -215,6 +277,7 @@ public class BezierSpline : MonoBehaviour
             new List<Vector3>{ Vector3.Lerp(start, end, 0.25f), Vector3.Lerp(start, end, 0.5f), Vector3.Lerp(start, end, 0.75f) }
         );
 
+        bankings.Insert(index + 1, bankings[index]);
         modes.Insert(index + 1, modes[index]);
         EnforceMode((index - 1) * 3 + 2);
         selectedIndex = index * 3;
@@ -227,6 +290,7 @@ public class BezierSpline : MonoBehaviour
         if (pointIndex + 3 > points.Count - 1) pointIndex--;
         points.RemoveRange(pointIndex, 3);
 
+        bankings.RemoveAt(index);
         modes.RemoveAt(index);
     }
 
@@ -237,6 +301,11 @@ public class BezierSpline : MonoBehaviour
             new Vector3(2f, 0f, 0f),
             new Vector3(3f, 0f, 0f),
             new Vector3(4f, 0f, 0f)
+        };
+        bankings = new List<float>
+        {
+            0.0f,
+            0.0f
         };
         modes = new List<PointMode> {
             PointMode.Free,

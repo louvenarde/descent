@@ -52,6 +52,8 @@ public class TerrainPiece : MonoBehaviour
 
 	public Connector OutgoingConnector { get { return outgoingConnectors [0]; } }
 
+    public int Index { private set; get; }
+
 #if UNITY_EDITOR
 	[SerializeField]
 	private List<GameObject> activeTreesLeft = new List<GameObject>();
@@ -61,6 +63,7 @@ public class TerrainPiece : MonoBehaviour
 
     public void Build(TerrainPiece previousPiece, TerrainPieceInputData inputData, BezierSpline spline, int index)
     {
+        Index = index;
         outgoingConnectors = new List<Connector>();
 
         var lods = mainPieceLODGroup.GetLODs();
@@ -127,6 +130,7 @@ public class TerrainPiece : MonoBehaviour
         int nbQuadWidth = Math.Max(1, (int)(inputData.nbQuadWidth / subdivide));
         int nbQuadLength = Math.Max(1, (int)(inputData.nbQuadLength / subdivide));
         float valleyDepth = inputData.valleyDepth;
+        float centerOffset = inputData.centerOffset;
         AnimationCurve valleyCurveNormalized = inputData.valleyCurveNormalized;
         float exitWidthMeters = inputData.exitWidthMeters;
         int connectorInfluencePercent = inputData.connectorInfluencePercent;
@@ -151,7 +155,7 @@ public class TerrainPiece : MonoBehaviour
                 }
 
                 Vector2 localPos = new Vector2(
-                    exitWidthMeters * normalizedX - exitWidthMeters * 0.5f, // Remove half width to make centered
+                    exitWidthMeters * normalizedX - Mathf.LerpUnclamped(exitWidthMeters * 0.5f, 0, centerOffset), // Remove half width to make centered
                     valleyDepth * valleyCurveNormalized.Evaluate(normalizedX)
                 );
                 // We do not interpolate for connector influence in localPos because the width and depth are baked in the exitRow

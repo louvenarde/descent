@@ -20,7 +20,10 @@ public class TerrainPieceInputData
     [Range(0, 4)]
     public float valleyDepth = 1;
 
-	[Range(0f, 1f)]
+    [Range(-1, 1)]
+    public float centerOffset = 0;
+
+    [Range(0f, 1f)]
 	public float treeDensity = 0.04f;
 
     public bool detached = false;

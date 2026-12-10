@@ -92,6 +92,14 @@ public class BezierSplineInspector : Editor
             spline.SetControlPointMode(spline.selectedIndex, mode);
             EditorUtility.SetDirty(spline);
         }
+        EditorGUI.BeginChangeCheck();
+        float banking = EditorGUILayout.FloatField("Banking", spline.GetBanking(spline.selectedIndex));
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(spline, "Change Banking");
+            spline.SetBanking(spline.selectedIndex, banking);
+            EditorUtility.SetDirty(spline);
+        }
     }
 
     private void OnSceneGUI()
@@ -175,23 +183,62 @@ public class BezierSplineInspector : Editor
         }
         if (spline.selectedIndex == index)
         {
-            EditorGUI.BeginChangeCheck();
-
-            Quaternion handleRotation = Quaternion.identity;
-            if(Tools.pivotRotation == PivotRotation.Local)
+            switch (Tools.current)
             {
-                float splinePos = ((index + 1) / 3) / (float)spline.CurveCount;
-                handleRotation = Quaternion.LookRotation(spline.GetForward(splinePos), spline.GetUp(splinePos, spline.transform.up));
-            }
+                case Tool.Move:
+                    {
+                        EditorGUI.BeginChangeCheck();
 
-            point = Handles.DoPositionHandle(point, handleRotation);
-            if (EditorGUI.EndChangeCheck())
-            {
-                Undo.RecordObject(spline, "Move Point");
-                EditorUtility.SetDirty(spline);
-                spline.SetControlPoint(index, handleTransform.InverseTransformPoint(point));
+                        Quaternion handleRotation = Quaternion.identity;
+                        if (Tools.pivotRotation == PivotRotation.Local)
+                        {
+                            float splinePos = ((index + 1) / 3) / (float)spline.CurveCount;
+                            handleRotation = Quaternion.LookRotation(spline.GetForward(splinePos), spline.GetUp(splinePos, spline.transform.up));
+                        }
+
+                        point = Handles.DoPositionHandle(point, handleRotation);
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            Undo.RecordObject(spline, "Move Point");
+                            EditorUtility.SetDirty(spline);
+                            if (Event.current.shift)
+                                spline.SetControlPoints(index, handleTransform.InverseTransformPoint(point));
+                            else
+                                spline.SetControlPoint(index, handleTransform.InverseTransformPoint(point));
+                        }
+                    }
+                    break;
+
+                case Tool.Rotate:
+                    {
+                        EditorGUI.BeginChangeCheck();
+
+                        float splinePos = ((index + 1) / 3) / (float)spline.CurveCount;
+                        Vector3 forward = spline.GetForward(splinePos);
+                        Vector3 up = spline.GetUp(splinePos, spline.transform.up);
+                        Quaternion upQuat = Quaternion.AngleAxis(spline.GetBanking(index), forward);
+
+                        Handles.color = Handles.zAxisColor;
+                        Handles.DrawLine(point, point + up * size);
+                        Quaternion newUp = Handles.Disc(upQuat, point, upQuat * forward, size, false, 0);
+
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            Undo.RecordObject(spline, "Move Point");
+                            EditorUtility.SetDirty(spline);
+
+                            float newBanking = 0;
+                            Vector3 newAxis;
+                            newUp.ToAngleAxis(out newBanking, out newAxis);
+                            newBanking *= Vector3.Dot(forward, newAxis);
+
+                            spline.SetBanking(index, newBanking);
+                        }
+                    }
+                    break;
             }
         }
+
         return point;
     }
 }
