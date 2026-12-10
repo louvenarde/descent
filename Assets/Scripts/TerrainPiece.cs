@@ -150,6 +150,7 @@ public class TerrainPiece : MonoBehaviour
 
 
                         // TODO Get blended normals for the selected point
+                        // Get closest vertex then fetch normal from index? Probably good enough?
                         Vector3 randomNormal = MathsToolkit.GetRandomPointInTriangle(normals, randomA, randomB);
 
                         if (randomNormal.y > 0.5f)
