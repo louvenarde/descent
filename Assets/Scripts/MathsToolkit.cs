@@ -1,9 +1,32 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 public static class MathsToolkit
 {
+    public static float GetTriangleArea(this Vector3[] triangle)
+    {
+        float sideA = (triangle[0] - triangle[1]).magnitude;
+        float sideB = (triangle[1] - triangle[2]).magnitude;
+        float sideC = (triangle[2] - triangle[0]).magnitude;
+        float semiPerimeter = (sideA + sideB + sideC) / 2;
+        float area = Mathf.Sqrt(semiPerimeter * (semiPerimeter - sideA) * (semiPerimeter - sideB) * (semiPerimeter - sideC));
+
+        return area;
+    }
+
+    public static Vector3 GetRandomPointInTriangle(Vector3[] triangle, float randomA01, float randomB01)
+    {
+        Assert.AreEqual(triangle.Length, 3);
+
+        Vector3 pointOnLineAB = Vector3.Lerp(triangle[0], triangle[1], randomA01);
+        
+        Vector3 randomPoint = Vector3.Lerp(pointOnLineAB, triangle[2], randomB01);
+
+        return randomPoint;
+    }
+
     public static bool GetCirclesIntersection(Vector3 c1, float r1, Vector3 c2, float r2,
         out Vector3 a1, out Vector3 a2)
     {

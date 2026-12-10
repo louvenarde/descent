@@ -29,6 +29,155 @@ public class TerrainPiece : MonoBehaviour
         public List<Vector2> rightSideExitRow;
     }
 
+#if UNITY_EDITOR
+    [System.Serializable]
+    public class TreeZone
+    {
+        [SerializeField]
+        private List<GameObject> activeTrees = new List<GameObject>();
+
+
+
+        [SerializeField]
+        private Vector3[] zonePoints = new Vector3[4];
+
+        public void Clear()
+        {
+            for (int i = 0; i < activeTrees.Count; i++)
+            {
+                if (activeTrees[i])
+                {
+                    DestroyImmediate(activeTrees[i].gameObject);
+                }
+            }
+
+            activeTrees.Clear();
+        }
+
+        private int GetBoundaryVertexIndex(int sideCount, int x, int y)
+        {
+            int i = x * sideCount + y;
+            return i;
+        }
+
+        public void PlaceTrees(Mesh onMesh, TerrainPiece parent, float density01, GameObject treePrefab, bool leftSide)
+        {
+            System.Random random = new System.Random(parent.GetHashCode());
+            List<Vector2> sidePos = leftSide ? parent.outgoingConnectors.Last().leftSide : parent.outgoingConnectors.Last().rightSide;
+
+            int nbVertLength = sidePos.Count;
+            int nbQuadLength = nbVertLength - 1;
+
+            int sideCount = onMesh.vertexCount / nbVertLength;
+
+            int[] squareArea = new int[4];
+
+
+            squareArea[0] = GetBoundaryVertexIndex(sideCount, nbVertLength / 2, 0);
+            squareArea[1] = GetBoundaryVertexIndex(sideCount, nbVertLength / 2, sideCount - 1);
+            squareArea[2] = GetBoundaryVertexIndex(sideCount, nbVertLength - 1, 0);
+            squareArea[3] = GetBoundaryVertexIndex(sideCount, nbVertLength - 1, sideCount - 1);
+
+            int[] triangleA = new int[]
+            {
+                 squareArea[0],
+                 squareArea[1],
+                 squareArea[2],
+            };
+
+            int[] triangleB = new int[]
+            {
+                 squareArea[2],
+                 squareArea[3],
+                 squareArea[1],
+            };
+
+            int[][] triangles = new int[][] { triangleA, triangleB };
+
+            const float MIN_DISTANCE_BETWEEN_TREES = 3f;
+
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                int[] triangleIndices = triangles[i];
+                Vector3[] triangle = new Vector3[]
+                {
+                    onMesh.vertices[triangleIndices[0]],
+                    onMesh.vertices[triangleIndices[1]],
+                    onMesh.vertices[triangleIndices[2]]
+                };
+
+                Vector3[] normals = new Vector3[]
+                {
+                    onMesh.normals[triangleIndices[0]],
+                    onMesh.normals[triangleIndices[1]],
+                    onMesh.normals[triangleIndices[2]]
+                };
+
+                float area = triangle.GetTriangleArea();
+                int maxTreePositionsCount = (int)((area / (MIN_DISTANCE_BETWEEN_TREES * MIN_DISTANCE_BETWEEN_TREES)));
+
+                float magA = (triangle[0] - triangle[1]).magnitude;
+                float magB = ((triangle[0] + triangle[1]) / 2f - triangle[2]).magnitude;
+                float totalMag = magA + magB;
+                float randomAWeight = magA / totalMag;
+                float randomBWeight = 1f - randomAWeight;
+
+                int maxX = (int)(maxTreePositionsCount * randomAWeight);
+
+                int treesToPlace = (int)(maxTreePositionsCount * density01);
+
+                HashSet<int> gottenIndices = new HashSet<int>();
+
+                for (int treeToPlaceIndex = 0; treeToPlaceIndex < treesToPlace; treeToPlaceIndex++)
+                {
+                    float randomA = (float)random.NextDouble();
+                    float randomB = (float)random.NextDouble();
+
+                    if (Mathf.PerlinNoise(randomA, randomB) < density01)
+                    {
+
+                        //int randomIndex = (int)((float)random.NextDouble()) * maxTreePositionsCount;
+
+                        //float x = randomIndex / maxX;
+                        //float y = randomIndex % maxX;
+
+                        //if (gottenIndices.Contains(randomIndex))
+                        //{
+                        //    continue;
+                        //}
+
+                        //gottenIndices.Add(randomIndex);
+
+
+                        // TODO Get blended normals for the selected point
+                        Vector3 randomNormal = MathsToolkit.GetRandomPointInTriangle(normals, randomA, randomB);
+
+                        if (randomNormal.y > 0.5f)
+                        {
+                            Vector3 randomPoint = MathsToolkit.GetRandomPointInTriangle(triangle, randomA, randomB);
+                            PlaceSingleTree(treePrefab, parent.transform, randomPoint);
+                        }
+                    }
+
+                }
+            }
+        }
+        private void PlaceSingleTree(GameObject prefab, Transform parent, Vector3 position)
+        {
+            // Place tree
+            GameObject tree = UnityEngine.Object.Instantiate(prefab, parent) as GameObject;
+            if (tree)
+            {
+                tree.transform.localPosition = position;
+                tree.transform.up = Vector3.up;
+                tree.gameObject.SetActive(true);
+
+                activeTrees.Add(tree);
+            }
+        }
+    }
+#endif
+
     [SerializeField]
     List<Mesh> lodMeshes;
 
@@ -44,23 +193,24 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     LODGroup rightBorderLODGroup;
 
-	[SerializeField]
-	private GameObject treePrefab;
+    [SerializeField]
+    private GameObject treePrefab;
+
+    [SerializeField]
+    private TreeZone activeTreesLeft = new TreeZone();
+
+    [SerializeField]
+    private TreeZone activeTreesRight = new TreeZone();
+
 
     [SerializeField]
     List<Connector> outgoingConnectors;
 
-	public Connector OutgoingConnector { get { return outgoingConnectors [0]; } }
+    public Connector OutgoingConnector { get { return outgoingConnectors[0]; } }
 
     public int Index { private set; get; }
 
 #if UNITY_EDITOR
-	[SerializeField]
-	private List<GameObject> activeTreesLeft = new List<GameObject>();
-
-	[SerializeField]
-	private List<GameObject> activeTreesRight = new List<GameObject>();
-
     public void Build(TerrainPiece previousPiece, TerrainPieceInputData inputData, BezierSpline spline, int index)
     {
         Index = index;
@@ -81,31 +231,33 @@ public class TerrainPiece : MonoBehaviour
             collider = gameObject.AddComponent<MeshCollider>();
         collider.sharedMesh = /*lodMeshes[lodMeshes.Count - 1]*/ lodMeshes[0];
 
-		// Border and barrier creation
-		{
-			LODGroup[] groups = new LODGroup[]{ leftBorderLODGroup, rightBorderLODGroup };
-			BorderInputData[] borderInputData =  new BorderInputData[]{ inputData.leftBorder, inputData.rightBorder };
-			MeshFilter[] filters = new MeshFilter[]{ meshBarrierLeft, meshBarrierRight };
-			bool[] isLeft = new bool[]{ true, false };
+        // Border and barrier creation
+        {
+            LODGroup[] groups = new LODGroup[] { leftBorderLODGroup, rightBorderLODGroup };
+            BorderInputData[] borderInputData = new BorderInputData[] { inputData.leftBorder, inputData.rightBorder };
+            MeshFilter[] filters = new MeshFilter[] { meshBarrierLeft, meshBarrierRight };
+            bool[] isLeft = new bool[] { true, false };
 
-			for (int side = 0; side < 2; side++) {
-				Mesh barrierMesh = new Mesh();
+            for (int side = 0; side < 2; side++)
+            {
+                Mesh barrierMesh = new Mesh();
 
-				var borderLods = groups[side].GetLODs ();
-				for (int lod = 0; lod < borderLods.Length; lod++) {
-					Mesh borderTest = new Mesh ();
-					CreateBorder (borderTest, borderInputData[side], spline, previousPiece, index, lod, isLeft[side]);
-					PlaceTrees(borderTest, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
-					borderLods [lod].renderers [0].GetComponent<MeshFilter> ().sharedMesh = borderTest;
-				}
+                var borderLods = groups[side].GetLODs();
+                for (int lod = 0; lod < borderLods.Length; lod++)
+                {
+                    Mesh borderTest = new Mesh();
+                    CreateBorder(borderTest, borderInputData[side], spline, previousPiece, index, lod, isLeft[side]);
+                    PlaceTrees(borderTest, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
+                    borderLods[lod].renderers[0].GetComponent<MeshFilter>().sharedMesh = borderTest;
+                }
 
-				groups[side].RecalculateBounds ();
+                groups[side].RecalculateBounds();
 
-				CreateBarrier (barrierMesh, spline, index, isLeft[side]);
-				filters[side].sharedMesh = barrierMesh;
-				filters[side].GetComponent<MeshCollider> ().sharedMesh = barrierMesh;
-			}
-		}
+                CreateBarrier(barrierMesh, spline, index, isLeft[side]);
+                filters[side].sharedMesh = barrierMesh;
+                filters[side].GetComponent<MeshCollider>().sharedMesh = barrierMesh;
+            }
+        }
     }
 
     private void CreateMesh(Mesh inMesh, TerrainPieceInputData inputData, BezierSpline spline, TerrainPiece prevPiece, int index, int lod)
@@ -296,56 +448,21 @@ public class TerrainPiece : MonoBehaviour
         }
 
         GenerateMesh(inMesh, points, uv0, nbQuadWidth, nbQuadLength, leftSide);
-	}
+    }
 
-	private void PlaceTrees(Mesh onMesh, float density01, bool leftSide)
-	{
-		List<GameObject> activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
+    private void PlaceTrees(Mesh onMesh, float density01, bool leftSide)
+    {
+        TreeZone activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
 
-		for (int i = 0; i < activeTreesOnThisSide.Count; i++ ) {
-			DestroyImmediate (activeTreesOnThisSide[i].gameObject);
-		}
-
-		activeTreesOnThisSide.Clear ();
+        activeTreesOnThisSide.Clear();
 
 
-		if (density01 >= 0f && treePrefab) {
+        if (density01 >= 0f && treePrefab)
+        {
+            activeTreesOnThisSide.PlaceTrees(onMesh, this, density01, treePrefab, leftSide);
+        }
 
-			List<Vector2> sidePos = leftSide ? outgoingConnectors.Last().leftSide : outgoingConnectors.Last().rightSide;
-			List<Vector3> points = new List<Vector3>();
-			List<Vector3> normals = new List<Vector3>();
-
-			int nbVertLength = sidePos.Count;
-			int nbQuadLength = nbVertLength - 1;
-
-			int sideCount = onMesh.vertexCount/nbVertLength;
-
-			for (int x = nbVertLength/2; x < nbVertLength; x++) {
-				for (int y = 0; y < sideCount; y++) {
-					int i = x * sideCount + y;
-
-					Vector3 normal = onMesh.normals [i];
-					if (normal.y > 0.75f) {
-						float r = UnityEngine.Random.value;
-						if (r < density01) {
-
-							// Place tree
-							Vector3 position = onMesh.vertices [i];
-							GameObject tree = UnityEngine.Object.Instantiate (treePrefab, transform) as GameObject;
-							if (tree) {
-								tree.transform.localPosition = position;
-								tree.transform.up = Vector3.up;
-								tree.gameObject.SetActive (true);
-
-								activeTreesOnThisSide.Add (tree);
-							}
-						}
-					}
-				}
-			}
-		}
-
-	}
+    }
 
 
     private Vector3 ApplySpline(BezierSpline spline, float splineLocation, Vector2 localPos)
@@ -387,7 +504,7 @@ public class TerrainPiece : MonoBehaviour
         }
         GenerateMesh(inMesh, points, uv0, 1, nbQuadLength, leftSide);
     }
-    
+
     private void GenerateMesh(Mesh inMesh, List<Vector3> points, List<Vector2> uv0, int nbQuadWidth, int nbQuadLength, bool flip)
     {
         inMesh.SetVertices(inVertices: points);
