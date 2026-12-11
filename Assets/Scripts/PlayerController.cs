@@ -432,6 +432,9 @@ public class PlayerController : MonoBehaviour
         smoothSpeedKPH.Add(GetSpeedKPH());
         smoothStableSpeedAmount.Add(GetStableSpeedAmount());
         smoothSpeedDirection.Add(GetSpeedDirection());
+
+		Vector3 smooth = smoothVelocity.Get ();
+
 		smoothVelocity.Add (board.Velocity);
 
         posture.Refresh(placement);
@@ -440,6 +443,14 @@ public class PlayerController : MonoBehaviour
         SendPostureToAnimCharacter();
 
 		FallIfFallAmountTooHigh ();
+
+		{
+			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude) {
+				float stretch = smooth.magnitude -  board.Velocity.magnitude;
+				float percentageOfMaxSpeedLost = Mathf.Clamp01((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
+				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
+			}
+		}
     }
 
     public Vector2 GetFrontFootDelayedInput()

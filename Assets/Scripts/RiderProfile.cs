@@ -10,6 +10,7 @@ public class RiderProfile : ScriptableObject
 		public float backFacingVelocityPunishmentEffect = 300f;
 		public float impactPunishmentEffect = 1000f;
 		public bool backwardAndStoppedPunish = true;
+		public float strongVelocityDecreasePunishmentEffect = 100f;
 	}
 
     [Range(10, 300)]

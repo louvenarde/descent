@@ -8,7 +8,13 @@ public class BoardAnimation : MonoBehaviour {
 	private BoardController controller;
 
 	[SerializeField]
-	private ParticleSystem snowDriftFX;
+	private Transform sideSnowFXHolder;
+
+	[SerializeField]
+	private ParticleSystem[] snowDriftFX;
+
+	[SerializeField]
+	private ParticleSystem groundedImpactFX;
 
 	[SerializeField]
 	private SpriteRenderer boardTrailSpriteRenderer;
@@ -33,14 +39,25 @@ public class BoardAnimation : MonoBehaviour {
 
 		UpdateTrail ();
 		UpdateSnowDriftFX ();
+		UpdateSnowImpactFX ();
 
 		wasGrounded = controller.IsGrounded;
 	}
 
 
+	private void UpdateSnowImpactFX()
+	{
+		if (controller.IsGrounded && !wasGrounded)
+		{
+			if (groundedImpactFX) {
+				groundedImpactFX.Play ();
+			}
+		}
+	}
+
 	private void UpdateSnowDriftFX()
 	{
-		if (snowDriftFX) {
+		if (sideSnowFXHolder) {
 
 			float dot = Vector3.Dot (controller.Velocity.normalized, controller.transform.forward);
 			float sideMovementAmount = 1f - Mathf.Abs (dot);
@@ -49,15 +66,18 @@ public class BoardAnimation : MonoBehaviour {
 
 			if (fxAmount > snowFxDriftAmountThreshold && controller.IsGrounded) {
 
+				sideSnowFXHolder.transform.localEulerAngles = Vector3.up * (180f - 90f * Mathf.Sign(controller.LocalVelocity.x));
 
-				snowDriftFX.transform.localEulerAngles = Vector3.up * (90f - 90f * Mathf.Sign(controller.LocalVelocity.x));
-
-				if (!snowDriftFX.isPlaying) {
-					snowDriftFX.Play ();
-				}
-			} else {
-				if (snowDriftFX.isPlaying) {
-					snowDriftFX.Stop ();
+				for (int i = 0; i < snowDriftFX.Length; i++) {
+					if (snowDriftFX [i]) {
+						if (!snowDriftFX [i].isPlaying) {
+							snowDriftFX [i].Play ();
+						} else {
+							if (snowDriftFX [i].isPlaying) {
+								snowDriftFX [i].Stop ();
+							}
+						}
+					}
 				}
 			}
 		}

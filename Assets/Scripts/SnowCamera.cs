@@ -53,7 +53,29 @@ public class SnowCamera : MonoBehaviour
 		PlayerController player = Game.i.GetPlayer (0);
 		follow = player.Board.gameObject;
 	}
-	
+
+	private void FixedUpdate()
+	{
+		if (!follow || !previousPlane) {
+			return;
+		}
+	}
+
+	private void UpdatePosition()
+	{
+		float dx9Offset = 0;
+		if(SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D9)
+			dx9Offset = 5.0f / 256.0f; // *sigh* d3d9 has the awful half-pixel offset on texture coordinates, without this the snow trail will slide on their own
+		previousPlane.transform.position = transform.position - new Vector3(dx9Offset, 30, dx9Offset);
+
+		//transform.position = follow.transform.position + new Vector3(0, 20, 0);
+		transform.position = new Vector3(
+			Mathf.Round(follow.transform.position.x),
+			Mathf.Round(follow.transform.position.y) + 20,
+			Mathf.Round(follow.transform.position.z)
+		);
+	}
+
 	// Update is called once per frame
 	void Update ()
     {
@@ -61,17 +83,8 @@ public class SnowCamera : MonoBehaviour
 			return;
 		}
 
-        float dx9Offset = 0;
-        if(SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D9)
-            dx9Offset = 5.0f / 256.0f; // *sigh* d3d9 has the awful half-pixel offset on texture coordinates, without this the snow trail will slide on their own
-        previousPlane.transform.position = transform.position - new Vector3(dx9Offset, 30, dx9Offset);
 
-        //transform.position = follow.transform.position + new Vector3(0, 20, 0);
-        transform.position = new Vector3(
-            Mathf.Round(follow.transform.position.x),
-            Mathf.Round(follow.transform.position.y) + 20,
-            Mathf.Round(follow.transform.position.z)
-        );
+		UpdatePosition ();
 
         Shader.SetGlobalMatrix("_SnowCameraMatrix", this.transform.worldToLocalMatrix);
 

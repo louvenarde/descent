@@ -141,11 +141,11 @@ public class BoardController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        velocity = transform.position - lastPosition;
+        Vector3 newVelocity = transform.position - lastPosition;
+		velocity = newVelocity;
 
 		if (currentBodyEffect.isFallen) {
 			// Do nothing
-
 			dynamicPhysicsMaterial.dynamicFriction = 1;
 		} else {
 			if (PlaceOnGround ()) {
@@ -191,6 +191,8 @@ public class BoardController : MonoBehaviour
 				}
 
 				RecoverGrip ();
+			} else {
+				AlignBoardWithHorizon ();
 			}
 
 			if (!switches.ignoreMaxSpeedCap) {
@@ -200,6 +202,14 @@ public class BoardController : MonoBehaviour
 
         lastPosition = transform.position;
     }
+
+	private void AlignBoardWithHorizon()
+	{
+		if (velocity.y < 0f) {
+			Quaternion targetRotation = Quaternion.Euler(0f, transform.rotation.eulerAngles.y, 0F);
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 90f);
+		}
+	}
 
 	private void CapMaximumSpeed()
 	{

@@ -17,15 +17,18 @@ public class SmoothVector
     }
 
     public Vector3 Get()
-    {
-        Vector3 sum = Vector3.zero;
-        for (int i = 0; i < values.Length; i++)
-        {
-            sum += values[i];
-        }
+	{
+		Vector3 sum = Vector3.zero;
+		if (values.Length > 0) {
+			for (int i = 0; i < values.Length; i++) {
+				sum += values [i];
+			}
 
-        return sum / values.Length;
-    }
+			return sum / values.Length;
+		}
+
+		return sum;
+	}
 
     public static implicit operator Vector3(SmoothVector s)
     {

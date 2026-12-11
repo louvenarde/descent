@@ -230,7 +230,15 @@ public class TerrainPiece : MonoBehaviour
         MeshCollider collider = gameObject.GetComponent<MeshCollider>();
         if (!collider)
             collider = gameObject.AddComponent<MeshCollider>();
-        collider.sharedMesh = /*lodMeshes[lodMeshes.Count - 1]*/ lodMeshes[0];
+
+
+
+		collider.sharedMesh = lodMeshes [0];
+//		for (int i = 0; i < lodMeshes.Count; i++) {
+//			if (lodMeshes [i].vertexCount < 100 || i == lodMeshes.Count-1) {
+//				collider.sharedMesh = lodMeshes [i];
+//			}
+//		}
 
         // Border and barrier creation
         {

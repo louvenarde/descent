@@ -13,7 +13,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxStableSpeedKph: 120
   legResponsiveness: 20
-  torqueEffect: 300
+  torqueEffect: 350
   crossTorqueMultipllier: 10
   torqueControlFromVelocityAmount:
     serializedVersion: 2
@@ -43,3 +43,4 @@ MonoBehaviour:
     backFacingVelocityPunishmentEffect: 1000
     impactPunishmentEffect: 1000
     backwardAndStoppedPunish: 1
+    strongVelocityDecreasePunishmentEffect: 400

@@ -376,7 +376,7 @@ Transform:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1000013633380484}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -847,7 +847,7 @@ MeshCollider:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1000013800401034}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: c5037f1b73b1d184b861aed4acd24935, type: 2}
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -871,7 +871,7 @@ MeshCollider:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1000010482757620}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: c5037f1b73b1d184b861aed4acd24935, type: 2}
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -895,6 +895,20 @@ MonoBehaviour:
   meshBarrierRight: {fileID: 33000012267924608}
   rightBorderLODGroup: {fileID: 205000010222463290}
   treePrefab: {fileID: 1000013853158514, guid: d0ddcdc796431544eb1552df22c7b105, type: 2}
+  activeTreesLeft:
+    activeTrees: []
+    zonePoints:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+  activeTreesRight:
+    activeTrees: []
+    zonePoints:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
   outgoingConnectors: []
 --- !u!205 &205000010103617574
 LODGroup:
