@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 73b87a5c48b8f32428574795b58447ba
+timeCreated: 1796998632
+licenseType: Free
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - shader: {fileID: 4800000, guid: 7814fac752f293449a405c7000148a9a, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

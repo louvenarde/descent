@@ -7,523 +7,510 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
 
-    public const byte LEFT = 0;
-    public const byte RIGHT = 1;
-    public const byte FEET = 2;
+	public const byte LEFT = 0;
+	public const byte RIGHT = 1;
+	public const byte FEET = 2;
 
 	private const float FALL_AMOUNT = 100f;
 
-    public class HumanoidPlacement
-    {
-        public HumanoidProfile Parameters { get { return controller.parameters; } }
-        public Transform Board { get { return controller.boardTransform; } }
-        public Transform[] FeetSlots { get { return controller.feetSlots; } }
-        public Vector2 LeftFootInput { get { return controller.LeftFootInput; } }
-        public Vector2 RightFootInput { get { return controller.RightFootInput; } }
+	public class HumanoidPlacement
+	{
+		public HumanoidProfile Parameters { get { return controller.parameters; } }
+
+		public Transform Board { get { return controller.boardTransform; } }
+
+		public Transform[] FeetSlots { get { return controller.feetSlots; } }
+
+		public Vector2 LeftFootInput { get { return controller.LeftFootInput; } }
+
+		public Vector2 RightFootInput { get { return controller.RightFootInput; } }
+
 		public bool IsGoofy { get { return controller.IsGoofy; } }
 
-        private readonly PlayerController controller;
+		private readonly PlayerController controller;
 
-        public HumanoidPlacement(PlayerController controller)
-        {
-            this.controller = controller;
-        }
-    }
-
-
-    public class LegsPosture
-    {
-        public readonly Vector3[] feetDirections = new Vector3[FEET];
-        public readonly Vector3[] feetPosition = new Vector3[FEET];
-
-        public Vector3 hipDirectionVector;
-
-        public readonly float[] feetFlex01 = new float[FEET];
-        public readonly float[] legsLength = new float[FEET];
-        public Vector3 bodyCenterPosition = new Vector3();
-
-        public Vector3[] feetPostureUpVector = new Vector3[FEET];
-        public Vector3[] hipsPosition = new Vector3[FEET];
-
-        // Place knees
-        public Vector3[] kneesPosition = new Vector3[FEET];
+		public HumanoidPlacement (PlayerController controller)
+		{
+			this.controller = controller;
+		}
+	}
 
 
-        public void Refresh(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            RefreshFeetPlacement(data, drawGizmos);
-            RefreshHipDirection(data, drawGizmos);
-            RefreshLegsLength(data, drawGizmos);
-            RefreshBodyCenterPositionYZ(data, drawGizmos);
-            RefreshHipsPosition(data, drawGizmos);
-            RefreshBodyCenterPositionX(data, drawGizmos);
-            RefreshKneesPlacement(data, drawGizmos);
+	public class LegsPosture
+	{
+		public readonly Vector3[] feetDirections = new Vector3[FEET];
+		public readonly Vector3[] feetPosition = new Vector3[FEET];
+
+		public Vector3 hipDirectionVector;
+
+		public readonly float[] feetFlex01 = new float[FEET];
+		public readonly float[] legsLength = new float[FEET];
+		public Vector3 bodyCenterPosition = new Vector3 ();
+
+		public Vector3[] feetPostureUpVector = new Vector3[FEET];
+		public Vector3[] hipsPosition = new Vector3[FEET];
+
+		// Place knees
+		public Vector3[] kneesPosition = new Vector3[FEET];
+
+
+		public void Refresh (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			RefreshFeetPlacement (data, drawGizmos);
+			RefreshHipDirection (data, drawGizmos);
+			RefreshLegsLength (data, drawGizmos);
+			RefreshBodyCenterPositionYZ (data, drawGizmos);
+			RefreshHipsPosition (data, drawGizmos);
+			RefreshBodyCenterPositionX (data, drawGizmos);
+			RefreshKneesPlacement (data, drawGizmos);
 
 #if UNITY_EDITOR
-            if (drawGizmos)
-            {
-                Gizmos.color = Color.magenta;
-                Gizmos.DrawLine(
-                    data.Board.TransformPoint(Vector3.up * legsLength[LEFT] + hipDirectionVector * data.Parameters.hipWidth * 0.5f),
-                     data.Board.TransformPoint(Vector3.up * legsLength[RIGHT] - hipDirectionVector * data.Parameters.hipWidth * 0.5f)
-                );
-            }
+			if (drawGizmos) {
+				Gizmos.color = Color.magenta;
+				Gizmos.DrawLine (
+					data.Board.TransformPoint (Vector3.up * legsLength [LEFT] + hipDirectionVector * data.Parameters.hipWidth * 0.5f),
+					data.Board.TransformPoint (Vector3.up * legsLength [RIGHT] - hipDirectionVector * data.Parameters.hipWidth * 0.5f)
+				);
+			}
 #endif
-        }
+		}
 
-        private void RefreshFeetPlacement(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            for (int foot = 0; foot < FEET; foot++)
-            {
-                Vector2 input = foot == LEFT ? data.LeftFootInput : data.RightFootInput;
-                Color color = foot == LEFT ? Color.red : Color.blue;
+		private void RefreshFeetPlacement (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			for (int foot = 0; foot < FEET; foot++) {
+				Vector2 input = foot == LEFT ? data.LeftFootInput : data.RightFootInput;
+				Color color = foot == LEFT ? Color.red : Color.blue;
 
-                Vector3 rotatedInput = new Vector3(input.x, 0f, input.y);
+				Vector3 rotatedInput = new Vector3 (input.x, 0f, input.y);
 
-                Vector3 inputLocalDirection = rotatedInput;
+				Vector3 inputLocalDirection = rotatedInput;
 
-                feetDirections[foot] = inputLocalDirection;
+				feetDirections [foot] = inputLocalDirection;
 
-                Transform slot = data.FeetSlots[foot];
+				Transform slot = data.FeetSlots [foot];
 
-                if (slot)
-                {
+				if (slot) {
 #if UNITY_EDITOR
-                    if (drawGizmos)
-                    {
-                        Gizmos.color = Color.Lerp(Color.yellow, color, 0.75f);
-                        Gizmos.DrawSphere(slot.position, 0.02f);
-                        Gizmos.DrawSphere(slot.position + rotatedInput * 0.2f, 0.03f);
-                    }
+					if (drawGizmos) {
+						Gizmos.color = Color.Lerp (Color.yellow, color, 0.75f);
+						Gizmos.DrawSphere (slot.position, 0.02f);
+						Gizmos.DrawSphere (slot.position + rotatedInput * 0.2f, 0.03f);
+					}
 #endif
-                    feetPosition[foot] = data.Board.InverseTransformPoint(slot.position);
-                }
+					feetPosition [foot] = data.Board.InverseTransformPoint (slot.position);
+				}
 
-                float tiltForwardAmount = inputLocalDirection.z;
-                if (foot == RIGHT)
-                {
-                    tiltForwardAmount *= -1;
-                }
+				float tiltForwardAmount = inputLocalDirection.z;
+				if (foot == RIGHT) {
+					tiltForwardAmount *= -1;
+				}
 
-                float flex01 = data.Parameters.baseFlex01;
-                if (tiltForwardAmount > 0f)
-                {
-                    flex01 = Mathf.Lerp(flex01, data.Parameters.maxFlex01, tiltForwardAmount);
-                }
-                else if (tiltForwardAmount < 0)
-                {
-                    flex01 = Mathf.Lerp(flex01, data.Parameters.minFlex01, -tiltForwardAmount);
-                }
+				float flex01 = data.Parameters.baseFlex01;
+				if (tiltForwardAmount > 0f) {
+					flex01 = Mathf.Lerp (flex01, data.Parameters.maxFlex01, tiltForwardAmount);
+				} else if (tiltForwardAmount < 0) {
+					flex01 = Mathf.Lerp (flex01, data.Parameters.minFlex01, -tiltForwardAmount);
+				}
 
-                feetFlex01[foot] = flex01;
-            }
-        }
+				feetFlex01 [foot] = flex01;
+			}
+		}
 
-        private void RefreshHipDirection(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            // Compute hip direction vector to align the legs
-            hipDirectionVector =
+		private void RefreshHipDirection (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			// Compute hip direction vector to align the legs
+			hipDirectionVector =
                 (
-                    (feetPosition[LEFT] + feetDirections[LEFT]) -
-                    (feetPosition[RIGHT] + feetDirections[RIGHT])
-                ).normalized;
-        }
+			    (feetPosition [LEFT] + feetDirections [LEFT]) -
+			    (feetPosition [RIGHT] + feetDirections [RIGHT])
+			).normalized;
+		}
 
-        private void RefreshLegsLength(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            for (int foot = 0; foot < FEET; foot++)
-            {
-                legsLength[foot] = (data.Parameters.thighLength + data.Parameters.ankleLength) * feetFlex01[foot];
-
-#if UNITY_EDITOR
-                if (drawGizmos)
-                {
-                    UnityEditor.Handles.DrawWireDisc(data.Board.TransformPoint(feetPosition[foot]), data.Board.up, legsLength[foot]);
-                }
-#endif
-            }
-
-        }
-
-        private void RefreshBodyCenterPositionYZ(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            // Compute body center position as the intersection of leg lengths
-            {
-                Vector3 a1, a2;
-                MathsToolkit.GetCirclesIntersection(
-                    feetPosition[LEFT], legsLength[LEFT],
-                    feetPosition[RIGHT], legsLength[RIGHT],
-                    out a1,
-                    out a2);
-
-                bodyCenterPosition.z = a2.z;
-
-                float up = (legsLength[LEFT] + legsLength[RIGHT]) -
-                    (feetPosition[LEFT] - feetPosition[RIGHT]).magnitude;
-                bodyCenterPosition.y = up + data.Parameters.hipsToBodyCenterDistance;
-
-                // the X position is not defined at this point because the hips are not placed yet
-#if UNITY_EDITOR
-                if (drawGizmos)
-                {
-                    //Gizmos.color = Color.yellow;
-                    //Gizmos.DrawWireSphere(data.Board.TransformPoint(a2), 0.1f);
-
-                    //Gizmos.color = Color.gray;
-                    //Gizmos.DrawWireSphere(data.Board.TransformPoint(a1), 0.1f);
-                }
-#endif
-            }
-        }
-
-        private void RefreshHipsPosition(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            for (int foot = 0; foot < FEET; foot++)
-            {
-                Quaternion leanRot = Quaternion.Euler(0f, 0f, -data.Parameters.maxDegreesRotation * feetDirections[foot].x);
-                float upLength = bodyCenterPosition.y - data.Parameters.hipsToBodyCenterDistance;
-
-                Vector3 boardUp = Vector3.up * upLength;
-                boardUp.z = bodyCenterPosition.z + data.Parameters.hipWidth * 0.5f * (foot == RIGHT ? 1 : -1);
-
-                boardUp = leanRot * boardUp;
-
-                hipsPosition[foot] = new Vector3(boardUp.x, boardUp.y, boardUp.z);
-
-                feetPostureUpVector[foot] = boardUp - feetPosition[foot];
-
-                Color color = foot == LEFT ? Color.red : Color.blue;
+		private void RefreshLegsLength (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			for (int foot = 0; foot < FEET; foot++) {
+				legsLength [foot] = (data.Parameters.thighLength + data.Parameters.ankleLength) * feetFlex01 [foot];
 
 #if UNITY_EDITOR
-                if (drawGizmos)
-                {
-                    Gizmos.color = Color.Lerp(Color.magenta, color, 0.65f);
-                    Gizmos.color = new Color(color.r, color.g, color.b, 0.4f);
-                    Gizmos.DrawLine(
-                        data.Board.TransformPoint(feetPosition[foot]),
-                        data.Board.TransformPoint(feetPosition[foot] + feetPostureUpVector[foot])
-                    );
-                }
+				if (drawGizmos) {
+					UnityEditor.Handles.DrawWireDisc (data.Board.TransformPoint (feetPosition [foot]), data.Board.up, legsLength [foot]);
+				}
 #endif
-            }
-        }
+			}
 
-        private void RefreshBodyCenterPositionX(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            float centerOfMass = 0;
-            for (int foot = 0; foot < FEET; foot++)
-                centerOfMass += hipsPosition[foot].x;
+		}
 
-            bodyCenterPosition.x = centerOfMass / FEET + data.Parameters.centerOfMassOffset;
-        }
+		private void RefreshBodyCenterPositionYZ (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			// Compute body center position as the intersection of leg lengths
+			{
+				Vector3 a1, a2;
+				MathsToolkit.GetCirclesIntersection (
+					feetPosition [LEFT], legsLength [LEFT],
+					feetPosition [RIGHT], legsLength [RIGHT],
+					out a1,
+					out a2);
 
-        private void RefreshKneesPlacement(HumanoidPlacement data, bool drawGizmos = false)
-        {
-            for (int foot = 0; foot < FEET; foot++)
-            {
-                Color color = foot == LEFT ? Color.red : Color.blue;
+				bodyCenterPosition.z = a2.z;
 
-                float thighRadius = data.Parameters.thighLength;
-                Vector3 hipSphereCenter = hipsPosition[foot];
+				float up = (legsLength [LEFT] + legsLength [RIGHT]) -
+				                       (feetPosition [LEFT] - feetPosition [RIGHT]).magnitude;
+				bodyCenterPosition.y = up + data.Parameters.hipsToBodyCenterDistance;
 
-                float ankleRadius = data.Parameters.ankleLength;
-                Vector3 ankleSphereCenter = feetPosition[foot];
+				// the X position is not defined at this point because the hips are not placed yet
+#if UNITY_EDITOR
+				if (drawGizmos) {
+					//Gizmos.color = Color.yellow;
+					//Gizmos.DrawWireSphere(data.Board.TransformPoint(a2), 0.1f);
 
-                float targetDistance = legsLength[foot];
+					//Gizmos.color = Color.gray;
+					//Gizmos.DrawWireSphere(data.Board.TransformPoint(a1), 0.1f);
+				}
+#endif
+			}
+		}
+
+		private void RefreshHipsPosition (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			for (int foot = 0; foot < FEET; foot++) {
+				Quaternion leanRot = Quaternion.Euler (0f, 0f, -data.Parameters.maxDegreesRotation * feetDirections [foot].x);
+				float upLength = bodyCenterPosition.y - data.Parameters.hipsToBodyCenterDistance;
+
+				Vector3 boardUp = Vector3.up * upLength;
+				boardUp.z = bodyCenterPosition.z + data.Parameters.hipWidth * 0.5f * (foot == RIGHT ? 1 : -1);
+
+				boardUp = leanRot * boardUp;
+
+				hipsPosition [foot] = new Vector3 (boardUp.x, boardUp.y, boardUp.z);
+
+				feetPostureUpVector [foot] = boardUp - feetPosition [foot];
+
+				Color color = foot == LEFT ? Color.red : Color.blue;
 
 #if UNITY_EDITOR
-                if (drawGizmos)
-                {
-                    Gizmos.color = new Color(color.r, color.g, color.b, 0.2f);
-                    Gizmos.DrawWireSphere(data.Board.TransformPoint(hipSphereCenter), thighRadius);
-                    Gizmos.DrawWireSphere(data.Board.TransformPoint(ankleSphereCenter), ankleRadius);
-                }
+				if (drawGizmos) {
+					Gizmos.color = Color.Lerp (Color.magenta, color, 0.65f);
+					Gizmos.color = new Color (color.r, color.g, color.b, 0.4f);
+					Gizmos.DrawLine (
+						data.Board.TransformPoint (feetPosition [foot]),
+						data.Board.TransformPoint (feetPosition [foot] + feetPostureUpVector [foot])
+					);
+				}
 #endif
+			}
+		}
 
-                float intersectionRadius;
-                {
-                    // h = 1/2 + (r_1 * r_1 - r_2 * r_2)/(2 * d*d)
-                    float h = 1 / 2f + (ankleRadius * ankleRadius - thighRadius * thighRadius) / (2 * targetDistance * targetDistance);
+		private void RefreshBodyCenterPositionX (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			float centerOfMass = 0;
+			for (int foot = 0; foot < FEET; foot++)
+				centerOfMass += hipsPosition [foot].x;
 
-                    // r_i = sqrt(r_1*r_1 - h*h*d*d)
-                    intersectionRadius = Mathf.Sqrt(ankleRadius * ankleRadius - h * h * targetDistance * targetDistance);
-                }
+			bodyCenterPosition.x = centerOfMass / FEET + data.Parameters.centerOfMassOffset;
+		}
 
-                // ?? true in the context of the board but like... uuuh...
-                Vector3 legRight = Vector3.left; // Left is regular, Right is goofy
-                Vector3 kneePosition =
-                    feetPosition[foot]
-                    + feetPostureUpVector[foot].normalized * data.Parameters.ankleLength * feetFlex01[foot]
-                    + legRight * intersectionRadius;
+		private void RefreshKneesPlacement (HumanoidPlacement data, bool drawGizmos = false)
+		{
+			for (int foot = 0; foot < FEET; foot++) {
+				Color color = foot == LEFT ? Color.red : Color.blue;
 
-                kneesPosition[foot] = kneePosition;
+				float thighRadius = data.Parameters.thighLength;
+				Vector3 hipSphereCenter = hipsPosition [foot];
+
+				float ankleRadius = data.Parameters.ankleLength;
+				Vector3 ankleSphereCenter = feetPosition [foot];
+
+				float targetDistance = legsLength [foot];
 
 #if UNITY_EDITOR
-                if (drawGizmos)
-                {
-                    Gizmos.color = color;
-                    Gizmos.DrawLine(
-                        data.Board.TransformPoint(ankleSphereCenter),
-                        data.Board.TransformPoint(kneePosition)
-                    );
-
-                    Gizmos.DrawLine(
-                        data.Board.TransformPoint(hipSphereCenter),
-                        data.Board.TransformPoint(kneePosition)
-                    );
-
-                    UnityEditor.Handles.color = Color.cyan;
-                    UnityEditor.Handles.DrawWireDisc(
-                         data.Board.TransformPoint(feetPosition[foot] + feetPostureUpVector[foot].normalized * data.Parameters.ankleLength * feetFlex01[foot]),
-                         data.Board.TransformDirection(feetPostureUpVector[foot]),
-                         intersectionRadius
-                     );
-                }
+				if (drawGizmos) {
+					Gizmos.color = new Color (color.r, color.g, color.b, 0.2f);
+					Gizmos.DrawWireSphere (data.Board.TransformPoint (hipSphereCenter), thighRadius);
+					Gizmos.DrawWireSphere (data.Board.TransformPoint (ankleSphereCenter), ankleRadius);
+				}
 #endif
-            }
 
-        }
-    }
+				float intersectionRadius;
+				{
+					// h = 1/2 + (r_1 * r_1 - r_2 * r_2)/(2 * d*d)
+					float h = 1 / 2f + (ankleRadius * ankleRadius - thighRadius * thighRadius) / (2 * targetDistance * targetDistance);
+
+					// r_i = sqrt(r_1*r_1 - h*h*d*d)
+					intersectionRadius = Mathf.Sqrt (ankleRadius * ankleRadius - h * h * targetDistance * targetDistance);
+				}
+
+				// ?? true in the context of the board but like... uuuh...
+				Vector3 legRight = Vector3.left; // Left is regular, Right is goofy
+				Vector3 kneePosition =
+					feetPosition [foot]
+					+ feetPostureUpVector [foot].normalized * data.Parameters.ankleLength * feetFlex01 [foot]
+					+ legRight * intersectionRadius;
+
+				kneesPosition [foot] = kneePosition;
+
+#if UNITY_EDITOR
+				if (drawGizmos) {
+					Gizmos.color = color;
+					Gizmos.DrawLine (
+						data.Board.TransformPoint (ankleSphereCenter),
+						data.Board.TransformPoint (kneePosition)
+					);
+
+					Gizmos.DrawLine (
+						data.Board.TransformPoint (hipSphereCenter),
+						data.Board.TransformPoint (kneePosition)
+					);
+
+					UnityEditor.Handles.color = Color.cyan;
+					UnityEditor.Handles.DrawWireDisc (
+						data.Board.TransformPoint (feetPosition [foot] + feetPostureUpVector [foot].normalized * data.Parameters.ankleLength * feetFlex01 [foot]),
+						data.Board.TransformDirection (feetPostureUpVector [foot]),
+						intersectionRadius
+					);
+				}
+#endif
+			}
+
+		}
+	}
 
 
-    [SerializeField]
-    private Transform boardTransform;
+	[SerializeField]
+	private Transform boardTransform;
 
-    [SerializeField]
-    private BoardController board;
+	[SerializeField]
+	private BoardController board;
 
-    [SerializeField]
-    private Transform[] feetSlots = new Transform[2];
+	[SerializeField]
+	private Transform[] feetSlots = new Transform[2];
 
-    [SerializeField]
-    private PlayerAnimation playerAnimation;
+	[SerializeField]
+	private PlayerAnimation playerAnimation;
 
-    [Header("Humanoid")]
-    [SerializeField]
-    private HumanoidProfile parameters;
+	[Header ("Humanoid")]
+	[SerializeField]
+	private HumanoidProfile parameters;
 
-    [SerializeField]
-    private bool goofy = false;
+	[SerializeField]
+	private bool goofy = false;
 
-    [Header("Rider profile")]
-    [SerializeField]
+	[Header ("Rider profile")]
+	[SerializeField]
 	private RiderProfile profile;
 
+	#if UNITY_EDITOR
+	[Header ("Input mock")]
+	[SerializeField]
+	private bool mock = false;
+
+	[SerializeField]
+	private Vector2 leftStick;
+
+	[SerializeField]
+	private Vector2 rightStick;
+	#endif
+
+	protected Vector2 LeftFootInput {
+		get {
+			Vector2 output = Vector2.zero;
 #if UNITY_EDITOR
-    [Header("Input mock")]
-    [SerializeField]
-    private bool mock = false;
-
-    [SerializeField]
-    private Vector2 leftStick;
-
-    [SerializeField]
-    private Vector2 rightStick;
+			if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock) {
+				output = Vector3.ClampMagnitude (leftStick, 1f);
+				return output;
+			}
 #endif
+			if (input != null) {
+				output = input.GetLeftDirection ();
+				output = RotateFoot (output);
+			}
 
-    protected Vector2 LeftFootInput
-    {
-        get
-        {
-            Vector2 output = Vector2.zero;
+			return output;
+		}
+	}
+
+	protected Vector2 RightFootInput {
+		get {
+			Vector2 output = Vector2.zero;
 #if UNITY_EDITOR
-            if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock)
-            {
-                output = Vector3.ClampMagnitude(leftStick, 1f);
-                return output;
-            }
+			if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock) {
+				output = Vector3.ClampMagnitude (rightStick, 1f);
+				return output;
+			}
 #endif
-            if (input != null)
-            {
-                output = input.GetLeftDirection();
-                output = RotateFoot(output);
-            }
-
-            return output;
-        }
-    }
-
-    protected Vector2 RightFootInput
-    {
-        get
-        {
-            Vector2 output = Vector2.zero;
-#if UNITY_EDITOR
-            if (!UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isPaused || mock)
-            {
-                output = Vector3.ClampMagnitude(rightStick, 1f);
-                return output;
-            }
-#endif
-            if (input != null)
-            {
-                output = input.GetRightDirection();
-                output = RotateFoot(output);
-            }
+			if (input != null) {
+				output = input.GetRightDirection ();
+				output = RotateFoot (output);
+			}
 
 
-            return output;
-        }
-    }
+			return output;
+		}
+	}
 
-    public HumanoidPlacement Placement { get { return placement; } }
+	public HumanoidPlacement Placement { get { return placement; } }
 
-    public bool IsGoofy { get { return goofy; } }
+	public bool IsGoofy { get { return goofy; } }
 
-    public bool IsFalling { get { return isFalling; } }
+	public bool IsFalling { get { return isFalling; } }
 
-    public LegsPosture Posture { get { return posture; } }
+	public float AirTime { get { return this.airTimeSeconds; } }
 
-    public HumanoidProfile HumanoidProfile { get { return parameters; } }
+	public bool IsDescending { get { return isDescending; } }
 
-    public RiderProfile RiderProfile { get { return profile; } }
+	public LegsPosture Posture { get { return posture; } }
 
-    public Transform Board { get { return board.transform; } }
+	public HumanoidProfile HumanoidProfile { get { return parameters; } }
+
+	public RiderProfile RiderProfile { get { return profile; } }
+
+	public Transform Board { get { return board.transform; } }
 
 	public PlayerAnimation Animation { get { return playerAnimation; } }
 
-	public readonly SmoothFloat smoothSpeedKPH = new SmoothFloat();
+	public readonly SmoothFloat smoothSpeedKPH = new SmoothFloat ();
 
-    public readonly SmoothFloat smoothStableSpeedAmount = new SmoothFloat();
+	public readonly SmoothFloat smoothStableSpeedAmount = new SmoothFloat ();
 
-	public readonly SmoothVector smoothSpeedDirection = new SmoothVector();
+	public readonly SmoothVector smoothSpeedDirection = new SmoothVector ();
 
-	public readonly SmoothVector smoothVelocity = new SmoothVector();
+	public readonly SmoothVector smoothVelocity = new SmoothVector ();
 
 
-    private readonly Vector2[] delayedFootInput = new Vector2[PlayerController.FEET];
+	private readonly Vector2[] delayedFootInput = new Vector2[PlayerController.FEET];
 
-    private readonly LegsPosture posture = new LegsPosture();
+	private readonly LegsPosture posture = new LegsPosture ();
 
 	private Vector3 lastFallVelocity;
 
-    private HumanoidPlacement placement;
+	private HumanoidPlacement placement;
 
-    private PlayerInput input;
+	private PlayerInput input;
 
 	// TODO Move to Game for persistence
 	private static bool waitingForMetaKeyRelease;
 
-    private bool isFalling;
+	private float airTimeSeconds;
 
-    private void Awake()
-    {
-        placement = new HumanoidPlacement(this);
-    }
+	private bool isDescending;
 
-	public void SetPlayerIndex(byte index)
+	private bool isFalling;
+
+	private void Awake ()
 	{
-		input = PlayerInput.MakeForPlatform(index);
+		placement = new HumanoidPlacement (this);
 	}
 
-    private void Update()
-    {
-        input.Refresh();
+	public void SetPlayerIndex (byte index)
+	{
+		input = PlayerInput.MakeForPlatform (index);
+	}
 
-        delayedFootInput[PlayerController.LEFT] = 
-            Vector2.Lerp(
-                delayedFootInput[PlayerController.LEFT], LeftFootInput, Mathf.Clamp01(Time.deltaTime * RiderProfile.legResponsiveness)
-            )
-        ;
+	private void Update ()
+	{
+		input.Refresh ();
 
-        delayedFootInput[PlayerController.RIGHT] =
-            Vector2.Lerp(
-                delayedFootInput[PlayerController.RIGHT], RightFootInput, Mathf.Clamp01(Time.deltaTime * RiderProfile.legResponsiveness)
-            )
-        ;
+		delayedFootInput [PlayerController.LEFT] = 
+            Vector2.Lerp (
+			delayedFootInput [PlayerController.LEFT], LeftFootInput, Mathf.Clamp01 (Time.deltaTime * RiderProfile.legResponsiveness)
+		);
 
-        smoothSpeedKPH.Add(GetSpeedKPH());
-        smoothStableSpeedAmount.Add(GetStableSpeedAmount());
-        smoothSpeedDirection.Add(GetSpeedDirection());
+		delayedFootInput [PlayerController.RIGHT] =
+            Vector2.Lerp (
+			delayedFootInput [PlayerController.RIGHT], RightFootInput, Mathf.Clamp01 (Time.deltaTime * RiderProfile.legResponsiveness)
+		);
+
+		smoothSpeedKPH.Add (GetSpeedKPH ());
+		smoothStableSpeedAmount.Add (GetStableSpeedAmount ());
+		smoothSpeedDirection.Add (GetSpeedDirection ());
 
 		Vector3 smooth = smoothVelocity.Get ();
 
 		smoothVelocity.Add (board.Velocity);
 
-        posture.Refresh(placement);
+		posture.Refresh (placement);
 
-        SendBodyEffectToBoard();
-        SendPostureToAnimCharacter();
+		SendBodyEffectToBoard ();
+		SendPostureToAnimCharacter ();
+
+		RefreshAirTime ();
 
 		FallIfFallAmountTooHigh ();
 
 		{
 			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude) {
-				float stretch = smooth.magnitude -  board.Velocity.magnitude;
-				float percentageOfMaxSpeedLost = Mathf.Clamp01((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
+				float stretch = smooth.magnitude - board.Velocity.magnitude;
+				float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
 				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
 			}
 		}
 
 		HandleMetaInput ();
-    }
+	}
 
-    public Vector2 GetFrontFootDelayedInput()
-    {
-        return delayedFootInput[IsGoofy ? PlayerController.LEFT : PlayerController.RIGHT];
-    }
+	public Vector2 GetFrontFootDelayedInput ()
+	{
+		return delayedFootInput [IsGoofy ? PlayerController.LEFT : PlayerController.RIGHT];
+	}
 
-    public Vector2 GetBackFootDelayedInput()
-    {
-        return delayedFootInput[IsGoofy ? PlayerController.RIGHT : PlayerController.LEFT];
-    }
+	public Vector2 GetBackFootDelayedInput ()
+	{
+		return delayedFootInput [IsGoofy ? PlayerController.RIGHT : PlayerController.LEFT];
+	}
 
-    public Vector2 GetFrontFootInput()
-    {
+	public Vector2 GetFrontFootInput ()
+	{
 		return IsGoofy ? LeftFootInput : RightFootInput;
-    }
+	}
 
-    public Vector2 GetBackFootInput()
-    {
+	public Vector2 GetBackFootInput ()
+	{
 		return IsGoofy ? RightFootInput : LeftFootInput;
-    }
+	}
 
 
-    public float GetSpeedKPH()
-    {
-        if (board)
-        {
-            // TODO Planar speed based on transform.up to eliminate up axis speed
+	public float GetSpeedKPH ()
+	{
+		if (board) {
+			// TODO Planar speed based on transform.up to eliminate up axis speed
 			return (board.Velocity.magnitude / Time.fixedDeltaTime) * 3.6f;
-        }
+		}
 
-        return 0f;
-    }
+		return 0f;
+	}
 
-    public float GetStableSpeedAmount()
-    {
-        return GetSpeedKPH() / RiderProfile.maxStableSpeedKph;
-    }
+	public float GetStableSpeedAmount ()
+	{
+		return GetSpeedKPH () / RiderProfile.maxStableSpeedKph;
+	}
 
-    public Vector3 GetSpeedDirection()
-    {
-        if (board)
-        {
-            return board.Velocity;
-        }
+	public Vector3 GetSpeedDirection ()
+	{
+		if (board) {
+			return board.Velocity;
+		}
 
-        return Vector3.zero;
-    }
+		return Vector3.zero;
+	}
 
-    public string GetBoardDump()
+	public string GetBoardDump ()
 	{
 		if (board == null) {
 			return string.Empty;
 		}
 
-        return board.Dump();
-    }
+		return board.Dump ();
+	}
 
-    public string GetInputDump()
-    {
+	public string GetInputDump ()
+	{
 		if (input == null) {
 			return string.Empty;
 		}
 
-        return input.Dump();
-    }
+		return input.Dump ();
+	}
 
-	private void Fall()
+	private void Fall ()
 	{
 		isFalling = true;
 		playerAnimation.transform.parent = null; // Otherwise it would be the Board's body
@@ -538,57 +525,66 @@ public class PlayerController : MonoBehaviour
 		}
 	}
 
-    private void SendPostureToAnimCharacter()
-    {
-        if (playerAnimation)
-        {
-            playerAnimation.SetPosture(posture, placement, board.transform);
-        }
-    }
+	private void RefreshAirTime ()
+	{
+		if (board.IsGrounded) {
+			airTimeSeconds = 0f;
+			isDescending = false;
+		} else {
+			airTimeSeconds += Time.deltaTime;
+			isDescending = smoothVelocity.Get ().y < 0f;
+		}
+	}
 
-    private void SendBodyEffectToBoard()
-    {
-        Vector2 front = GetFrontFootDelayedInput();
-        Vector2 back = GetBackFootDelayedInput();
+	private void SendPostureToAnimCharacter ()
+	{
+		if (playerAnimation) {
+			playerAnimation.SetPosture (posture, placement, board.transform);
+		}
+	}
 
-        BoardController.BodyEffect bodyEffect = new BoardController.BodyEffect();
+	private void SendBodyEffectToBoard ()
+	{
+		Vector2 front = GetFrontFootDelayedInput ();
+		Vector2 back = GetBackFootDelayedInput ();
+
+		BoardController.BodyEffect bodyEffect = new BoardController.BodyEffect ();
 
 		float torqueEffect = 0f;
 		{
 			float frontTorqueEffect = front.x * 0.5f; // Front alone is half torque
-			float backTorqueMultiplier = (Mathf.Sign(back.x) == Mathf.Sign(front.x)) ? 0.5f : 1.5f;
+			float backTorqueMultiplier = (Mathf.Sign (back.x) == Mathf.Sign (front.x)) ? 0.5f : 1.5f;
 
-			float backTorqueEffect = Mathf.Abs(back.x * backTorqueMultiplier) * front.x;
+			float backTorqueEffect = Mathf.Abs (back.x * backTorqueMultiplier) * front.x;
 
 			torqueEffect = frontTorqueEffect + backTorqueEffect;
 		}
 
-        bodyEffect.torque = 
+		bodyEffect.torque = 
             RiderProfile.torqueEffect *
-			torqueEffect *
-            RiderProfile.torqueControlFromVelocityAmount.Evaluate(GetStableSpeedAmount());
+		torqueEffect *
+		RiderProfile.torqueControlFromVelocityAmount.Evaluate (GetStableSpeedAmount ());
 		
-		bodyEffect.tiltSide = RiderProfile.tiltEffectMultiplier * Mathf.Lerp(back.x, front.x, Mathf.Abs(front.x));
-        bodyEffect.steepnessVelocityMultiplier = (GetSpeedMultiplierFromWeightDistribution() - 1f) * RiderProfile.weightSpeedBoostKmh;
+		bodyEffect.tiltSide = RiderProfile.tiltEffectMultiplier * Mathf.Lerp (back.x, front.x, Mathf.Abs (front.x));
+		bodyEffect.steepnessVelocityMultiplier = (GetSpeedMultiplierFromWeightDistribution () - 1f) * RiderProfile.weightSpeedBoostKmh;
 
 		bodyEffect.crossingDirections01 = 0f;
-		if (Mathf.Sign(front.x) != Mathf.Sign(back.x))
-		{
+		if (Mathf.Sign (front.x) != Mathf.Sign (back.x)) {
 			bodyEffect.crossingDirections01 = Mathf.Abs (back.x) * Mathf.Abs (front.x);
 
 			bodyEffect.torque *= Mathf.Lerp (1f, RiderProfile.crossTorqueMultipllier, bodyEffect.crossingDirections01);
 		}
 
-        bodyEffect.isFallen = IsFalling;
+		bodyEffect.isFallen = IsFalling;
 
-        board.SetBodyEffect(bodyEffect);
-    }
+		board.SetBodyEffect (bodyEffect);
+	}
 
 
-	public float GetFallAmount(float impactEffectMultiplier = 0f)
+	public float GetFallAmount (float impactEffectMultiplier = 0f)
 	{
-		Vector2 front = GetFrontFootDelayedInput();
-		Vector2 back = GetBackFootDelayedInput();
+		Vector2 front = GetFrontFootDelayedInput ();
+		Vector2 back = GetBackFootDelayedInput ();
 
 		float fromImpact = RiderProfile.punishment.impactPunishmentEffect * impactEffectMultiplier;
 
@@ -602,14 +598,14 @@ public class PlayerController : MonoBehaviour
 		}
 
 		float fromBackVelocity = 0f;
-		if (this.board.IsGrounded){
-			float dot = Vector3.Dot (board.transform.forward, smoothSpeedDirection.Get());
+		if (this.board.IsGrounded) {
+			float dot = Vector3.Dot (board.transform.forward, smoothSpeedDirection.Get ());
 			float backSpeedAmount = Mathf.Clamp01 (-dot);
 			fromBackVelocity = RiderProfile.punishment.backFacingVelocityPunishmentEffect * backSpeedAmount;
 		}
 
 		float fromBackTwist = 0f;
-		if (this.board.IsGrounded){
+		if (this.board.IsGrounded) {
 
 			fromBackTwist = Mathf.Clamp01 (Mathf.Abs (back.x) - Mathf.Abs (front.x)) * RiderProfile.punishment.backCrossPunishmentEffect;
 		}
@@ -617,88 +613,83 @@ public class PlayerController : MonoBehaviour
 		float fallMultiplier = GetStableSpeedAmount ();
 
 		return fallMultiplier * (
-			fromImpact +
-			fromBackTwist +
-			fromBackVelocity
+		    fromImpact +
+		    fromBackTwist +
+		    fromBackVelocity
 		);
 	}
 
-	private void FallIfFallAmountTooHigh(float impactEffectMultiplier=0f)
+	private void FallIfFallAmountTooHigh (float impactEffectMultiplier = 0f)
 	{
-		if (!isFalling)
-		{
+		if (!isFalling) {
 			float fallAmount = GetFallAmount (impactEffectMultiplier);
-			if (fallAmount >= FALL_AMOUNT){
+			if (fallAmount >= FALL_AMOUNT) {
 //				Debug.Log (string.Format ("Fall amount: {0} > {1}", fallAmount, FALL_AMOUNT));
 				Fall ();
 			}
 		}
 	}
 
-    private Vector2 RotateFoot(Vector2 input)
-    {
-        Vector2 output = input;
-        if (IsGoofy)
-        {
-            output.y = -input.x;
-            output.x = -	input.y;
-        }
-        else
-        {
-            output.x = input.y;
-            output.y = input.x;
-        }
+	private Vector2 RotateFoot (Vector2 input)
+	{
+		Vector2 output = input;
+		if (IsGoofy) {
+			output.y = -input.x;
+			output.x = -input.y;
+		} else {
+			output.x = input.y;
+			output.y = input.x;
+		}
 
-        return output;
-    }
+		return output;
+	}
 
-    public float GetSpeedMultiplierFromWeightDistribution()
-    {
-        float baseMultiplier = 1f;
+	public float GetSpeedMultiplierFromWeightDistribution ()
+	{
+		float baseMultiplier = 1f;
 
-        Vector2 frontFoot = GetFrontFootDelayedInput();
-        Vector2 backFoot = GetBackFootDelayedInput();
+		Vector2 frontFoot = GetFrontFootDelayedInput ();
+		Vector2 backFoot = GetBackFootDelayedInput ();
 
-        float frontPush = frontFoot.y * (Mathf.Abs(frontFoot.y) > Mathf.Abs(frontFoot.x) ? 1f : 0f);
-        float backPush = -backFoot.y;
+		float frontPush = frontFoot.y * (Mathf.Abs (frontFoot.y) > Mathf.Abs (frontFoot.x) ? 1f : 0f);
+		float backPush = -backFoot.y;
 
-        baseMultiplier += (frontPush + backPush) * 0.5f;
+		baseMultiplier += (frontPush + backPush) * 0.5f;
 
-        //bool frontFootNegative = frontFoot.x < 0f;
-        //bool backFootNegative = backFoot.x < 0f;
-        //float frontMultiplier = 1f;
-        //float backMultiplier = 1f;
+		//bool frontFootNegative = frontFoot.x < 0f;
+		//bool backFootNegative = backFoot.x < 0f;
+		//float frontMultiplier = 1f;
+		//float backMultiplier = 1f;
 
-        //if (frontFootNegative)
-        //{
-        //     frontMultiplier = Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(1f + frontFoot.x));
-        //}
-        //else
-        //{
-        //     frontMultiplier = Mathf.Lerp(1f, 1.2f, frontFoot.x);
-        //}
+		//if (frontFootNegative)
+		//{
+		//     frontMultiplier = Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(1f + frontFoot.x));
+		//}
+		//else
+		//{
+		//     frontMultiplier = Mathf.Lerp(1f, 1.2f, frontFoot.x);
+		//}
 
 
 
-        //float backPositiveMultiplier = Mathf.Lerp(0.3f, 0.7f, 1f - frontFoot.x);
-        //float backNegativeMultiplier = Mathf.Lerp(1f, 0.3f, frontFoot.x);
+		//float backPositiveMultiplier = Mathf.Lerp(0.3f, 0.7f, 1f - frontFoot.x);
+		//float backNegativeMultiplier = Mathf.Lerp(1f, 0.3f, frontFoot.x);
 
-        //float multiplier = frontMultiplier * backMultiplier;
+		//float multiplier = frontMultiplier * backMultiplier;
 
-        return baseMultiplier;
-    }
+		return baseMultiplier;
+	}
 
 
-	private void HandleMetaInput()
+	private void HandleMetaInput ()
 	{
 		if (waitingForMetaKeyRelease) {
 			waitingForMetaKeyRelease =
 				!input.IsPressingStart () &&
-				!input.IsPressingSelect ();
+			!input.IsPressingSelect ();
 		}
 
-		if (!waitingForMetaKeyRelease)
-		{
+		if (!waitingForMetaKeyRelease) {
 			if (input.IsPressingStart ()) {
 				Game.i.RestartLevel ();
 			}
@@ -708,27 +699,26 @@ public class PlayerController : MonoBehaviour
 
 
 
-#if UNITY_EDITOR
-    [ContextMenu("ForceRagdoll")]
-    private void ForceRagdoll()
-    {
+	#if UNITY_EDITOR
+	[ContextMenu ("ForceRagdoll")]
+	private void ForceRagdoll ()
+	{
 		Fall ();
-    }
+	}
 
-    void OnDrawGizmos()
-    {
-        if (!boardTransform)
-        {
-            return;
-        }
+	void OnDrawGizmos ()
+	{
+		if (!boardTransform) {
+			return;
+		}
 
-        // Compute feet direction and positions
-        UnityEditor.Handles.color = Color.magenta;
-        UnityEditor.Handles.ArrowCap(0, boardTransform.position + boardTransform.forward * 1f, boardTransform.rotation, 1f);
+		// Compute feet direction and positions
+		UnityEditor.Handles.color = Color.magenta;
+		UnityEditor.Handles.ArrowCap (0, boardTransform.position + boardTransform.forward * 1f, boardTransform.rotation, 1f);
 
-        HumanoidPlacement p = new HumanoidPlacement(this);
-        posture.Refresh(p, drawGizmos: true);
-    }
-#endif
+		HumanoidPlacement p = new HumanoidPlacement (this);
+		posture.Refresh (p, drawGizmos: true);
+	}
+	#endif
 
 }

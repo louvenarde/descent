@@ -7,6 +7,11 @@ public class Chronometer : MonoBehaviour
 	private bool chronometerIsRunning = false;
 	private bool chronometerIsAvailable = false;
 
+	public bool IsRunning()
+	{
+		return chronometerIsRunning;
+	}
+
 	public bool IsAvailable() 
 	{
 		return chronometerIsAvailable;

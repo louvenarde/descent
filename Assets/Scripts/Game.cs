@@ -30,6 +30,11 @@ public class Game : MonoBehaviour
 
     void Awake()
     {
+		if (Game.i) {
+			Destroy (this);
+			return;
+		}
+
         i = this;
 		UnityEngine.Object.DontDestroyOnLoad (this);
         UnityEngine.Object.Instantiate(snowCamPrefab, transform);

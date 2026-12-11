@@ -195,7 +195,7 @@ public class PlayerAnimation : MonoBehaviour
 		{
 			if (isFalling)
 			{
-				ragdoll.Activate(fallImpulse* 10f);
+				ragdoll.Activate(fallImpulse * 50f);
 				animator.enabled = false;
 			}
 			else
