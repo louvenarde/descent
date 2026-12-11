@@ -6433,7 +6433,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &84100136
 RectTransform:
   m_ObjectHideFlags: 0
@@ -64446,7 +64446,7 @@ MonoBehaviour:
   chromaRange: {x: 0, y: 8}
   blackBars:
   - {fileID: 442897640}
-  - {fileID: 66928471}
+  - {fileID: 1888197175}
   - {fileID: 1872143792}
   - {fileID: 66928471}
 --- !u!1 &886727503
@@ -79853,7 +79853,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1082620370
 RectTransform:
   m_ObjectHideFlags: 0
