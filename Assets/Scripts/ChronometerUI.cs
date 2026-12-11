@@ -18,29 +18,53 @@ public class ChronometerUI : MonoBehaviour
 	[SerializeField]
 	private Canvas canvas;
 
-	const string EMPTY_FMT = "{0}"; // Note: :00 does not work in this version of c#
-	const string EMPTY_FMT_MS = "{0}"; // nor does :000
+	private Chronometer chronometer;
+
+	const string EMPTY_FMT = "{0}";
+	// Note: :00 does not work in this version of c#
+	const string EMPTY_FMT_MS = "{0}";
+	// nor does :000
+
+	private readonly char[] buff = new char[3];
+
+	void Start ()
+	{
+		Game.i.OnceLevelLoaded (() => {
+			chronometer = FindObjectOfType<Chronometer> ();
+		});
+
+	}
 
 	void Update ()
 	{
-		if (canvas) {
-			canvas.enabled = Game.i && Game.i.Level;
+		if (canvas && chronometer) {
+			canvas.enabled = Game.i && Game.i.Level && chronometer.IsAvailable();
 
-			float time = Time.time;
+			float time = chronometer.GetTimeSeconds ();
 
 			if (canvas.enabled) {
 				if (minutes) {
-					minutes.SetText (EMPTY_FMT, Mathf.FloorToInt(time/60f));
+					FormatNumberToBuff (Mathf.FloorToInt (time / 60f));
+					minutes.SetCharArray (buff, 1, 2);
 				}
 
 				if (seconds) {
-					seconds.SetText (EMPTY_FMT, Mathf.FloorToInt(time % 60));
+					FormatNumberToBuff (Mathf.FloorToInt (time % 60f));
+					seconds.SetCharArray (buff, 1, 2);
 				}
 
 				if (miliseconds) {
-					miliseconds.SetText (EMPTY_FMT_MS, Mathf.FloorToInt((time - Mathf.Floor(time)) * 1000));
+					FormatNumberToBuff (Mathf.FloorToInt ((time - Mathf.Floor (time)) * 1000));
+					miliseconds.SetCharArray (buff, 0, 3);
 				}
 			}
 		}
+	}
+
+	private void FormatNumberToBuff (int number)
+	{
+		buff [0] = (char)(0x30 + (number / 100) % 10);
+		buff [1] = (char)(0x30 + (number / 10) % 10);
+		buff [2] = (char)(0x30 + (number % 10));
 	}
 }

@@ -13,6 +13,8 @@ public class Game : MonoBehaviour
 
     public static Game i;
 
+	public bool IsLoading {get { return loadingToken > 0; } }
+
 	public Level Level { get; private set; }
 
 	private event Action OnLevelLoaded;
@@ -21,6 +23,8 @@ public class Game : MonoBehaviour
 	private PlayerController playerPrefab;
 
 	private PlayerController[] players = new PlayerController[PLAYER_COUNT];
+
+	private int loadingToken;
 
     void Awake()
     {
@@ -31,6 +35,13 @@ public class Game : MonoBehaviour
 	public PlayerController GetPlayer(byte index)
 	{
 		return players [index];
+	}
+
+	public void RestartLevel(bool gentleFade=false)
+	{
+		loadingToken++;
+		UnityEngine.SceneManagement.SceneManager.LoadScene (UnityEngine.SceneManagement.SceneManager.GetActiveScene ().name);
+		loadingToken--;
 	}
 
 	public void OnceLevelLoaded(Action callback)

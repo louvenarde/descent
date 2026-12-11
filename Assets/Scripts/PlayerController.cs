@@ -401,6 +401,9 @@ public class PlayerController : MonoBehaviour
 
     private PlayerInput input;
 
+	// TODO Move to Game for persistence
+	private static bool waitingForMetaKeyRelease;
+
     private bool isFalling;
 
     private void Awake()
@@ -451,6 +454,8 @@ public class PlayerController : MonoBehaviour
 				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
 			}
 		}
+
+		HandleMetaInput ();
     }
 
     public Vector2 GetFrontFootDelayedInput()
@@ -684,9 +689,21 @@ public class PlayerController : MonoBehaviour
     }
 
 
+	private void HandleMetaInput()
+	{
+		if (waitingForMetaKeyRelease) {
+			waitingForMetaKeyRelease =
+				!input.IsPressingStart () &&
+				!input.IsPressingSelect ();
+		}
 
-
-
+		if (!waitingForMetaKeyRelease)
+		{
+			if (input.IsPressingStart ()) {
+				Game.i.RestartLevel ();
+			}
+		}
+	}
 
 
 

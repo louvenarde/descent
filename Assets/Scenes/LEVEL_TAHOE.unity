@@ -21104,6 +21104,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -6.9569345}
     - {x: 80, y: -7.773198}
     - {x: 100, y: -8.020912}
+  pieceIndex: 0
 --- !u!1 &323017031
 GameObject:
   m_ObjectHideFlags: 0
@@ -22138,6 +22139,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!4 &328963296
 Transform:
   m_ObjectHideFlags: 0
@@ -51647,29 +51649,6 @@ SpriteRenderer:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
---- !u!21 &761910927
-Material:
-  serializedVersion: 6
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
-  m_Name: Unlit/Texture
-  m_Shader: {fileID: 10752, guid: 0000000000000000f000000000000000, type: 0}
-  m_ShaderKeywords: 
-  m_LightmapFlags: 5
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  m_SavedProperties:
-    serializedVersion: 2
-    m_TexEnvs:
-    - first:
-        name: _MainTex
-      second:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Floats: []
-    m_Colors: []
 --- !u!43 &764575746
 Mesh:
   m_ObjectHideFlags: 0
@@ -61833,6 +61812,7 @@ GameObject:
   m_Component:
   - 4: {fileID: 893415428}
   - 114: {fileID: 893415429}
+  - 114: {fileID: 893415430}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -61874,6 +61854,17 @@ MonoBehaviour:
   endGate: {fileID: 0}
   splitSegmentGates: []
   playerSpawns: []
+--- !u!114 &893415430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 893415427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba616c68801077b49aee326d7474eef3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &894420957
 GameObject:
   m_ObjectHideFlags: 0
@@ -66165,7 +66156,7 @@ Prefab:
     - target: {fileID: 224000010836443360, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 126
       objectReference: {fileID: 0}
     - target: {fileID: 224000010543837298, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
@@ -87489,6 +87480,29 @@ SpriteRenderer:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
+--- !u!21 &1230648745
+Material:
+  serializedVersion: 6
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_Name: Unlit/Texture
+  m_Shader: {fileID: 10752, guid: 0000000000000000f000000000000000, type: 0}
+  m_ShaderKeywords: 
+  m_LightmapFlags: 5
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  m_SavedProperties:
+    serializedVersion: 2
+    m_TexEnvs:
+    - first:
+        name: _MainTex
+      second:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Floats: []
+    m_Colors: []
 --- !u!1 &1230851844
 GameObject:
   m_ObjectHideFlags: 0
@@ -88901,6 +88915,7 @@ MonoBehaviour:
     - {x: 15.000001, y: -17.392336}
     - {x: 20, y: -19.432995}
     - {x: 25, y: -20.05228}
+  pieceIndex: 0
 --- !u!1 &1238585743
 GameObject:
   m_ObjectHideFlags: 0
@@ -91480,6 +91495,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1270692358
 GameObject:
   m_ObjectHideFlags: 0
@@ -110499,6 +110515,7 @@ MonoBehaviour:
     - {x: 25.920002, y: -15.284995}
     - {x: 34.56, y: -21.1555}
     - {x: 43.2, y: -23.652613}
+  pieceIndex: 0
 --- !u!1 &1469447165
 GameObject:
   m_ObjectHideFlags: 0
@@ -119203,6 +119220,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -0.8696168}
     - {x: 80, y: -0.97164977}
     - {x: 100, y: -1.002614}
+  pieceIndex: 0
 --- !u!1 &1566862243
 GameObject:
   m_ObjectHideFlags: 0
@@ -127737,6 +127755,7 @@ MonoBehaviour:
     - {x: 9.42, y: 1.8000001}
     - {x: 12.56, y: 3.2000003}
     - {x: 15.7, y: 5}
+  pieceIndex: 0
 --- !u!1 &1677329305
 GameObject:
   m_ObjectHideFlags: 0
@@ -142954,6 +142973,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1876514693
 GameObject:
   m_ObjectHideFlags: 0
@@ -147739,6 +147759,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1920205380
 GameObject:
   m_ObjectHideFlags: 0
@@ -155202,6 +155223,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -0.8696168}
     - {x: 80, y: -0.97164977}
     - {x: 100, y: -1.002614}
+  pieceIndex: 0
 --- !u!1 &2007256661
 GameObject:
   m_ObjectHideFlags: 0
@@ -164286,7 +164308,7 @@ Prefab:
         type: 2}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 761910927}
+      objectReference: {fileID: 1230648745}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: aeb0ec40ffcb87b49a7fc0082f59db1f, type: 2}
   m_IsPrefabParent: 0
@@ -165792,6 +165814,7 @@ MonoBehaviour:
     - {x: 3, y: 1.8000001}
     - {x: 4, y: 3.2000003}
     - {x: 5, y: 5}
+  pieceIndex: 0
 --- !u!1 &2130978182
 GameObject:
   m_ObjectHideFlags: 0

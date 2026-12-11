@@ -1,7 +1,8 @@
 ﻿using UnityEngine;
 using System.Collections;
 
-public class BoardAnimation : MonoBehaviour {
+public class BoardAnimation : MonoBehaviour
+{
 
 
 	[SerializeField]
@@ -19,19 +20,21 @@ public class BoardAnimation : MonoBehaviour {
 	[SerializeField]
 	private SpriteRenderer boardTrailSpriteRenderer;
 
-	[Range(0, 1)]
+	[Range (0, 1)]
 	[SerializeField]
 	private float snowFxDriftAmountThreshold = 0.25f;
 
 	bool wasGrounded = false;
 
 	// Use this for initialization
-	void Start () {
+	void Start ()
+	{
 	
 	}
 	
 	// Update is called once per frame
-	void Update () {
+	void Update ()
+	{
 
 		if (!controller) {
 			return;
@@ -45,17 +48,16 @@ public class BoardAnimation : MonoBehaviour {
 	}
 
 
-	private void UpdateSnowImpactFX()
+	private void UpdateSnowImpactFX ()
 	{
-		if (controller.IsGrounded && !wasGrounded)
-		{
+		if (controller.IsGrounded && !wasGrounded) {
 			if (groundedImpactFX) {
 				groundedImpactFX.Play ();
 			}
 		}
 	}
 
-	private void UpdateSnowDriftFX()
+	private void UpdateSnowDriftFX ()
 	{
 		if (sideSnowFXHolder) {
 
@@ -64,42 +66,35 @@ public class BoardAnimation : MonoBehaviour {
 
 			float fxAmount = sideMovementAmount * controller.ControlFromVelocity01;
 
-			if (fxAmount > snowFxDriftAmountThreshold && controller.IsGrounded) {
+			bool shouldPlay = fxAmount > snowFxDriftAmountThreshold && controller.IsGrounded;
 
-				sideSnowFXHolder.transform.localEulerAngles = Vector3.up * (180f - 90f * Mathf.Sign(controller.LocalVelocity.x));
+			sideSnowFXHolder.transform.localEulerAngles = Vector3.up * (180f - 90f * Mathf.Sign (controller.LocalVelocity.x));
 
-				for (int i = 0; i < snowDriftFX.Length; i++) {
-					if (snowDriftFX [i]) {
-						if (!snowDriftFX [i].isPlaying) {
-							snowDriftFX [i].Play ();
-						} else {
-							if (snowDriftFX [i].isPlaying) {
-								snowDriftFX [i].Stop ();
-							}
-						}
+			for (int i = 0; i < snowDriftFX.Length; i++) {
+				if (snowDriftFX [i]) {
+					if (shouldPlay && !snowDriftFX [i].isPlaying) {
+						snowDriftFX [i].Play ();
+					} else if (!shouldPlay && snowDriftFX [i].isPlaying) {
+						snowDriftFX [i].Stop ();
 					}
 				}
 			}
 		}
 	}
 
-	private void UpdateTrail()
+	private void UpdateTrail ()
 	{
-		if (boardTrailSpriteRenderer)
-		{
+		if (boardTrailSpriteRenderer) {
 			if (controller.IsGrounded) {
 
 				if (!wasGrounded) {
 					boardTrailSpriteRenderer.color = Color.white;
-				} 
-				else {
+				} else {
 					// The first time we hit the snow we want a big impact so we set the sprite to white, then we lerp to a more subtle deformation 
 					boardTrailSpriteRenderer.color = Color.Lerp (boardTrailSpriteRenderer.color, Color.grey, 0.02f);
 				}
-			}
-			else
-			{
-				boardTrailSpriteRenderer.color = new Color(0, 0, 0, 0);
+			} else {
+				boardTrailSpriteRenderer.color = new Color (0, 0, 0, 0);
 			}
 		}
 
