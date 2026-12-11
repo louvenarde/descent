@@ -30,6 +30,8 @@ public class PlayerCamera : MonoBehaviour {
 
 	private SmoothVector smoothPlayerPosition = new SmoothVector();
 
+	private float playerAdditionalTargetPositionOffset = 0f;
+
 	private void Start()
 	{
 
@@ -57,8 +59,16 @@ public class PlayerCamera : MonoBehaviour {
 			return;
 		}
 
+		Vector3 playerPosition = playerAnim.GetCameraTarget ();
 
-		smoothPlayerPosition.Add (playerAnim.GetCameraTarget());
+		if (controller.AirTime > 0f) {
+//			playerAdditionalTargetPositionOffset = Mathf.Clamp (playerAdditionalTargetPositionOffset - Time.deltaTime, 0f, 1f);
+		} else {
+			playerAdditionalTargetPositionOffset = Mathf.Clamp (playerAdditionalTargetPositionOffset + Time.deltaTime * 3f, 0f, 1f);
+		}
+
+		playerPosition += Vector3.up * playerAdditionalTargetPositionOffset;
+		smoothPlayerPosition.Add (playerPosition);
 
 		Vector3 target = smoothPlayerPosition.Get();
 
@@ -70,7 +80,7 @@ public class PlayerCamera : MonoBehaviour {
     
 		if (controller) {
 			
-			float speed01 = Mathf.Clamp01 (controller.GetStableSpeedAmount ());
+			float speed01 = Mathf.Clamp01 ((controller.GetStableSpeedAmount () - controller.AirTime));
 
 			if (cameraComponent) {
 				cameraComponent.fieldOfView = Mathf.Lerp (minFov, maxFov, speed01);
