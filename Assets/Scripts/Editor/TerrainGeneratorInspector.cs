@@ -89,37 +89,47 @@ public class TerrainGeneratorInspector : Editor
 
     private void OnSceneGUI()
     {
-        return; // deactivated for now, need more work to make it usable
+        Tools.hidden = false;
         if (!Selection.activeGameObject) return;
         TerrainGenerator terrainGenerator = target as TerrainGenerator;
         var terrainProp = serializedObject.FindProperty("terrainDefinition");
-
+        
         TerrainPiece piece = Selection.activeGameObject.GetComponentInParent<TerrainPiece>();
+
         if(piece)
         {
+            Tools.hidden = true;
             float splinePos = (piece.Index + 0.5f) / terrainGenerator.spline.CurveCount;
-            Vector3 borderDirection = terrainGenerator.spline.GetRight(splinePos, Vector3.up);
 
             serializedObject.Update();
             EditorGUI.BeginChangeCheck();
             {
-                Vector3 worldPos = terrainGenerator.spline.GetPoint(splinePos) - borderDirection * 80.0f;
-                Vector2 camPos = HandleUtility.WorldToGUIPoint(worldPos);
-
+                Vector3 worldPos = terrainGenerator.spline.GetPoint(splinePos);
+                
                 Handles.BeginGUI();
-                GUILayout.BeginArea(new Rect(Mathf.Floor(camPos.x - 150), Mathf.Floor(camPos.y), 300, 120), "Left Border", GUI.skin.window);
-                DrawChildProperties(terrainProp.GetArrayElementAtIndex(piece.Index).FindPropertyRelative("leftBorder"));
-                GUILayout.EndArea();
-                Handles.EndGUI();
-            }
+                string parentName = Selection.activeGameObject.transform.parent.name;
 
-            {
-                Vector3 worldPos = terrainGenerator.spline.GetPoint(splinePos) + borderDirection * 80.0f;
+                int dialogHeight = 182;
+                string dialogName = "Piece " + piece.Index;
+                SerializedProperty dialogProperty = terrainProp.GetArrayElementAtIndex(piece.Index);
+                if (parentName == "LeftBorder")
+                {
+                    worldPos -= terrainGenerator.spline.GetRight(splinePos, terrainGenerator.spline.transform.up) * 15;
+                    dialogHeight = 150;
+                    dialogName = "Left Border " + piece.Index;
+                    dialogProperty = dialogProperty.FindPropertyRelative("leftBorder");
+                } 
+                else if (parentName == "RightBorder")
+                {
+                    worldPos += terrainGenerator.spline.GetRight(splinePos, terrainGenerator.spline.transform.up) * 15;
+                    dialogHeight = 150;
+                    dialogName = "Right Border " + piece.Index;
+                    dialogProperty = dialogProperty.FindPropertyRelative("rightBorder");
+                }
+
                 Vector2 camPos = HandleUtility.WorldToGUIPoint(worldPos);
-        
-                Handles.BeginGUI();
-                GUILayout.BeginArea(new Rect(Mathf.Floor(camPos.x - 150), Mathf.Floor(camPos.y), 300, 120), "Right Border", GUI.skin.window);
-                DrawChildProperties(terrainProp.GetArrayElementAtIndex(piece.Index).FindPropertyRelative("rightBorder"));
+                GUILayout.BeginArea(new Rect(Mathf.Floor(camPos.x), Mathf.Floor(camPos.y), 320, dialogHeight), dialogName, GUI.skin.window);
+                DrawChildProperties(dialogProperty);
                 GUILayout.EndArea();
                 Handles.EndGUI();
             }

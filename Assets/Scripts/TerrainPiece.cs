@@ -203,18 +203,20 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     private TreeZone activeTreesRight = new TreeZone();
 
-
     [SerializeField]
     List<Connector> outgoingConnectors;
 
     public Connector OutgoingConnector { get { return outgoingConnectors[0]; } }
 
-    public int Index { private set; get; }
+    [SerializeField]
+    int pieceIndex;
+
+    public int Index { get { return pieceIndex; } }
 
 #if UNITY_EDITOR
     public void Build(TerrainPiece previousPiece, TerrainPieceInputData inputData, BezierSpline spline, int index)
     {
-        Index = index;
+        pieceIndex = index;
         outgoingConnectors = new List<Connector>();
 
         var lods = mainPieceLODGroup.GetLODs();
