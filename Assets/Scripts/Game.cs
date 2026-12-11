@@ -19,13 +19,16 @@ public class Game : MonoBehaviour
 
 	[SerializeField]
 	private PlayerController playerPrefab;
+    [SerializeField]
+    private GameObject snowCamPrefab;
 
-	private PlayerController[] players = new PlayerController[PLAYER_COUNT];
+    private PlayerController[] players = new PlayerController[PLAYER_COUNT];
 
     void Awake()
     {
         i = this;
 		UnityEngine.Object.DontDestroyOnLoad (this);
+        UnityEngine.Object.Instantiate(snowCamPrefab, transform);
     }
 
 	public PlayerController GetPlayer(byte index)

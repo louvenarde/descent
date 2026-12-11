@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.6066429, g: 0.6565499, b: 0.96568817, a: 1}
+  m_IndirectSpecularColor: {r: 0.60664296, g: 0.6565499, b: 0.96568817, a: 1}
 --- !u!157 &3
 LightmapSettings:
   m_ObjectHideFlags: 0
@@ -21104,6 +21104,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -6.9569345}
     - {x: 80, y: -7.773198}
     - {x: 100, y: -8.020912}
+  pieceIndex: 0
 --- !u!1 &323017031
 GameObject:
   m_ObjectHideFlags: 0
@@ -22138,6 +22139,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!4 &328963296
 Transform:
   m_ObjectHideFlags: 0
@@ -45073,6 +45075,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerPrefab: {fileID: 114000012529647276, guid: aeb0ec40ffcb87b49a7fc0082f59db1f,
+    type: 2}
+  snowCamPrefab: {fileID: 1000013511270756, guid: c7b6feace4948c848a6f999ffa81866f,
     type: 2}
 --- !u!4 &649248833
 Transform:
@@ -88901,6 +88905,7 @@ MonoBehaviour:
     - {x: 15.000001, y: -17.392336}
     - {x: 20, y: -19.432995}
     - {x: 25, y: -20.05228}
+  pieceIndex: 0
 --- !u!1 &1238585743
 GameObject:
   m_ObjectHideFlags: 0
@@ -91480,6 +91485,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1270692358
 GameObject:
   m_ObjectHideFlags: 0
@@ -110499,6 +110505,7 @@ MonoBehaviour:
     - {x: 25.920002, y: -15.284995}
     - {x: 34.56, y: -21.1555}
     - {x: 43.2, y: -23.652613}
+  pieceIndex: 0
 --- !u!1 &1469447165
 GameObject:
   m_ObjectHideFlags: 0
@@ -119203,6 +119210,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -0.8696168}
     - {x: 80, y: -0.97164977}
     - {x: 100, y: -1.002614}
+  pieceIndex: 0
 --- !u!1 &1566862243
 GameObject:
   m_ObjectHideFlags: 0
@@ -127737,6 +127745,7 @@ MonoBehaviour:
     - {x: 9.42, y: 1.8000001}
     - {x: 12.56, y: 3.2000003}
     - {x: 15.7, y: 5}
+  pieceIndex: 0
 --- !u!1 &1677329305
 GameObject:
   m_ObjectHideFlags: 0
@@ -142954,6 +142963,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1876514693
 GameObject:
   m_ObjectHideFlags: 0
@@ -147739,6 +147749,7 @@ MonoBehaviour:
     - {x: 12, y: 1.8000001}
     - {x: 16, y: 3.2000003}
     - {x: 20, y: 5}
+  pieceIndex: 0
 --- !u!1 &1920205380
 GameObject:
   m_ObjectHideFlags: 0
@@ -155202,6 +155213,7 @@ MonoBehaviour:
     - {x: 60.000004, y: -0.8696168}
     - {x: 80, y: -0.97164977}
     - {x: 100, y: -1.002614}
+  pieceIndex: 0
 --- !u!1 &2007256661
 GameObject:
   m_ObjectHideFlags: 0
@@ -165792,6 +165804,7 @@ MonoBehaviour:
     - {x: 3, y: 1.8000001}
     - {x: 4, y: 3.2000003}
     - {x: 5, y: 5}
+  pieceIndex: 0
 --- !u!1 &2130978182
 GameObject:
   m_ObjectHideFlags: 0
