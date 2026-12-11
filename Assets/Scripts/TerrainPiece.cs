@@ -156,7 +156,12 @@ public class TerrainPiece : MonoBehaviour
                         if (randomNormal.y > 0.5f)
                         {
                             Vector3 randomPoint = MathsToolkit.GetRandomPointInTriangle(triangle, randomA, randomB);
-                            PlaceSingleTree(treePrefab, parent.transform, randomPoint);
+
+							Vector3[] points = onMesh.vertices; // TODO Use index instead so normal can use it too
+							Vector3 point = points.OrderBy ((o) => (o - randomPoint).sqrMagnitude).First();
+							randomPoint.y = point.y;
+
+							PlaceSingleTree(treePrefab, parent.transform, randomPoint);
                         }
                     }
 
