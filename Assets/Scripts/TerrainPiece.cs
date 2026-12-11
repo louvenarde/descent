@@ -254,25 +254,26 @@ public class TerrainPiece : MonoBehaviour
             MeshFilter[] filters = new MeshFilter[] { meshBarrierLeft, meshBarrierRight };
             bool[] isLeft = new bool[] { true, false };
 
-            for (int side = 0; side < 2; side++)
-            {
-                Mesh barrierMesh = new Mesh();
+			for (int side = 0; side < 2; side++) {
+				Mesh barrierMesh = new Mesh ();
 
-                var borderLods = groups[side].GetLODs();
-                for (int lod = 0; lod < borderLods.Length; lod++)
-                {
-                    Mesh borderTest = new Mesh();
-                    CreateBorder(borderTest, borderInputData[side], spline, previousPiece, index, lod, isLeft[side]);
-                    PlaceTrees(borderTest, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
-                    borderLods[lod].renderers[0].GetComponent<MeshFilter>().sharedMesh = borderTest;
-                }
+				var borderLods = groups [side].GetLODs ();
+				for (int lod = 0; lod < borderLods.Length; lod++) {
+					Mesh borderTest = new Mesh ();
+					CreateBorder (borderTest, borderInputData [side], spline, inputData.detached ? null : previousPiece, index, lod, isLeft [side]);
+					PlaceTrees (borderTest, borderInputData [side].treeDensity * inputData.treeDensity, isLeft [side]);
+					borderLods [lod].renderers [0].GetComponent<MeshFilter> ().sharedMesh = borderTest;
+				}
 
-                groups[side].RecalculateBounds();
+				groups [side].RecalculateBounds ();
 
-                CreateBarrier(barrierMesh, spline, index, isLeft[side]);
-                filters[side].sharedMesh = barrierMesh;
-                filters[side].GetComponent<MeshCollider>().sharedMesh = barrierMesh;
-            }
+				filters [side].GetComponent<MeshRenderer> ().enabled = borderInputData [side].placeBarriers;
+				if (borderInputData [side].placeBarriers) {
+					CreateBarrier (barrierMesh, spline, index, isLeft [side]);
+					filters [side].sharedMesh = barrierMesh;
+					filters [side].GetComponent<MeshCollider> ().sharedMesh = barrierMesh;
+				}
+			}
         }
     }
 
@@ -404,7 +405,7 @@ public class TerrainPiece : MonoBehaviour
 
         List<Vector2> sidePos = leftSide ? outgoingConnectors[lod].leftSide : outgoingConnectors[lod].rightSide;
         List<Vector2> prevExitRow = null;
-        if (prevPiece)
+		if (prevPiece)
             prevExitRow = leftSide ? prevPiece.outgoingConnectors[lod].leftSideExitRow : prevPiece.outgoingConnectors[lod].rightSideExitRow;
         List<Vector3> points = new List<Vector3>();
         List<Vector2> uv0 = new List<Vector2>();

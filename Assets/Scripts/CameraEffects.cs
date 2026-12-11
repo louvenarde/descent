@@ -32,16 +32,12 @@ public class CameraEffects : MonoBehaviour {
 	[SerializeField]
 	private Vector2 chromaRange = new Vector2(0f, 8f);
 
-	[SerializeField]
-	private UnityEngine.UI.Image[] blackBars;
 
 	private Chronometer chronometer;
 
 	private float saturationAmount = 0f;
 
 	private float dofAmount = 0f;
-
-	private float blackBarAmount = 0f;
 
 	void Start ()
 	{
@@ -83,18 +79,16 @@ public class CameraEffects : MonoBehaviour {
 			vignetteChroma.enabled = true;
 
 			UpdateDof (ctrl);
-			UpdateBlackBars (ctrl);
 			tiltShift.maxBlurSize = Mathf.Lerp (tiltShiftRange.x, tiltShiftRange.y, ctrl.GetStableSpeedAmount ());
 
 			vignetteChroma.intensity = Mathf.Lerp (vignetteRange.x, vignetteRange.y, ctrl.GetStableSpeedAmount ());
-			vignetteChroma.chromaticAberration = Mathf.Lerp (chromaRange.x, chromaRange.y, ctrl.GetStableSpeedAmount () * Mathf.Clamp01(1f - ctrl.AirTime));
+			vignetteChroma.chromaticAberration = Mathf.Lerp (chromaRange.x, chromaRange.y, ctrl.GetStableSpeedAmount () * Mathf.Clamp01(1f - ctrl.CinematicAirTime));
 
 
 			depthOfField.focalSize = Mathf.Lerp(dofRange.x, dofRange.y, 1f - dofAmount);
 
-
-			for (int i = 0; i < blackBars.Length; i++) {
-				blackBars [i].fillAmount = blackBarAmount;
+			if (Camera.main) {
+				depthOfField.focalLength = Vector3.Distance (ctrl.Board.position, Camera.main.transform.position);
 			}
 
 		} else {
@@ -107,27 +101,15 @@ public class CameraEffects : MonoBehaviour {
 		saturation.SaturationAmount01 = Mathf.Lerp(saturationRange.x, saturationRange.y, saturationAmount);
 	}
 
-	private void UpdateBlackBars(PlayerController ctrl)
-	{
-		if (!chronometer.IsRunning ()) {
-			blackBarAmount = 0f;
-		} else {
-			if (ctrl.AirTime > 0f) {
-				blackBarAmount = Mathf.Clamp01 (blackBarAmount + Time.deltaTime);
-			} else {
-				blackBarAmount = Mathf.Clamp01 (blackBarAmount - Time.deltaTime * 3f);
-			}
-		}
-	}
 
 	private void UpdateDof(PlayerController ctrl)
 	{
 		if (!chronometer.IsRunning ()) {
 			dofAmount = 0f;
 		} else {
-			if (ctrl.AirTime > 0f && !ctrl.IsDescending) {
+			if (ctrl.InCinematicAirTime && !ctrl.IsDescending) {
 				dofAmount = Mathf.Clamp01 (dofAmount + Time.deltaTime);
-			} else if (ctrl.AirTime > 0f && ctrl.IsDescending) {
+			} else if (ctrl.InCinematicAirTime && ctrl.IsDescending) {
 				dofAmount = Mathf.Clamp01 (dofAmount - Time.deltaTime);
 			} else {
 				dofAmount = Mathf.Clamp01 (dofAmount - Time.deltaTime * 3f);

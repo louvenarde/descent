@@ -41,6 +41,6 @@ MonoBehaviour:
   punishment:
     backCrossPunishmentEffect: 80
     backFacingVelocityPunishmentEffect: 1000
-    impactPunishmentEffect: 1000
+    impactPunishmentEffect: 150
     backwardAndStoppedPunish: 1
-    strongVelocityDecreasePunishmentEffect: 400
+    strongVelocityDecreasePunishmentEffect: 300

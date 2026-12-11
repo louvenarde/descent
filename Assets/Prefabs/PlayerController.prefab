@@ -2734,6 +2734,7 @@ MonoBehaviour:
   mock: 0
   leftStick: {x: 0, y: 0}
   rightStick: {x: 0, y: 0}
+  cinematicAirTimeMinDuration: 1
 --- !u!135 &135000012347578704
 SphereCollider:
   m_ObjectHideFlags: 1
@@ -3805,7 +3806,7 @@ ParticleSystem:
   moveWithTransform: 0
   autoRandomSeed: 1
   scalingMode: 1
-  randomSeed: -232617828
+  randomSeed: 37047965
   InitialModule:
     serializedVersion: 2
     enabled: 1
@@ -5539,7 +5540,7 @@ ParticleSystem:
   moveWithTransform: 0
   autoRandomSeed: 1
   scalingMode: 1
-  randomSeed: -728978676
+  randomSeed: 328266505
   InitialModule:
     serializedVersion: 2
     enabled: 1
@@ -7280,7 +7281,7 @@ ParticleSystem:
   looping: 1
   prewarm: 0
   playOnAwake: 0
-  moveWithTransform: 1
+  moveWithTransform: 0
   autoRandomSeed: 1
   scalingMode: 1
   randomSeed: 166643986

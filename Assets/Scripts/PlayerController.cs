@@ -154,7 +154,7 @@ public class PlayerController : MonoBehaviour
 				bodyCenterPosition.z = a2.z;
 
 				float up = (legsLength [LEFT] + legsLength [RIGHT]) -
-				                       (feetPosition [LEFT] - feetPosition [RIGHT]).magnitude;
+				           (feetPosition [LEFT] - feetPosition [RIGHT]).magnitude;
 				bodyCenterPosition.y = up + data.Parameters.hipsToBodyCenterDistance;
 
 				// the X position is not defined at this point because the hips are not placed yet
@@ -310,6 +310,9 @@ public class PlayerController : MonoBehaviour
 	private Vector2 rightStick;
 	#endif
 
+	[SerializeField]
+	private float cinematicAirTimeMinDuration = 1f;
+
 	protected Vector2 LeftFootInput {
 		get {
 			Vector2 output = Vector2.zero;
@@ -352,6 +355,10 @@ public class PlayerController : MonoBehaviour
 	public bool IsGoofy { get { return goofy; } }
 
 	public bool IsFalling { get { return isFalling; } }
+
+	public bool InCinematicAirTime { get { return AirTime >= cinematicAirTimeMinDuration; } }
+
+	public float CinematicAirTime { get { return Mathf.Max(0f, this.airTimeSeconds - cinematicAirTimeMinDuration); } }
 
 	public float AirTime { get { return this.airTimeSeconds; } }
 
@@ -610,7 +617,7 @@ public class PlayerController : MonoBehaviour
 			fromBackTwist = Mathf.Clamp01 (Mathf.Abs (back.x) - Mathf.Abs (front.x)) * RiderProfile.punishment.backCrossPunishmentEffect;
 		}
 
-		float fallMultiplier = GetStableSpeedAmount ();
+		float fallMultiplier = fromImpact > 0f ? 1f : GetStableSpeedAmount ();
 
 		return fallMultiplier * (
 		    fromImpact +
@@ -623,8 +630,18 @@ public class PlayerController : MonoBehaviour
 	{
 		if (!isFalling) {
 			float fallAmount = GetFallAmount (impactEffectMultiplier);
+
+			#if DEBUG
+			if (impactEffectMultiplier > 0.1f) {
+				Debug.Log(string.Format("Fall effect: {0} (impact multiplier: x{1})", fallAmount, impactEffectMultiplier));
+			}
+			#endif
+
 			if (fallAmount >= FALL_AMOUNT) {
-//				Debug.Log (string.Format ("Fall amount: {0} > {1}", fallAmount, FALL_AMOUNT));
+				if (!isFalling) {
+					Debug.Log (string.Format ("Fall amount: {0} > {1}", fallAmount, FALL_AMOUNT));
+				}
+
 				Fall ();
 			}
 		}

@@ -61,7 +61,7 @@ public class PlayerCamera : MonoBehaviour {
 
 		Vector3 playerPosition = playerAnim.GetCameraTarget ();
 
-		if (controller.AirTime > 0f) {
+		if (controller.InCinematicAirTime) {
 //			playerAdditionalTargetPositionOffset = Mathf.Clamp (playerAdditionalTargetPositionOffset - Time.deltaTime, 0f, 1f);
 		} else {
 			playerAdditionalTargetPositionOffset = Mathf.Clamp (playerAdditionalTargetPositionOffset + Time.deltaTime * 3f, 0f, 1f);
@@ -80,7 +80,7 @@ public class PlayerCamera : MonoBehaviour {
     
 		if (controller) {
 			
-			float speed01 = Mathf.Clamp01 ((controller.GetStableSpeedAmount () - controller.AirTime));
+			float speed01 = Mathf.Clamp01 ((controller.GetStableSpeedAmount () - controller.CinematicAirTime));
 
 			if (cameraComponent) {
 				cameraComponent.fieldOfView = Mathf.Lerp (minFov, maxFov, speed01);

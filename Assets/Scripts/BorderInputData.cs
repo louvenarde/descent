@@ -16,6 +16,8 @@ public class BorderInputData
 	[Range(0f, 1f)]
 	public float treeDensity = 1f;
 
+	public bool placeBarriers = true;
+
 	public AnimationCurve curveNormalized = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
 	public BorderInputData() { }
