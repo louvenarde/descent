@@ -405,11 +405,24 @@ public class PlayerController : MonoBehaviour
 	private void Awake ()
 	{
 		placement = new HumanoidPlacement (this);
+	
+		if (board) {
+			board.OnHitFloor += Board_OnHitFloor;
+		}
 	}
 
 	public void SetPlayerIndex (byte index)
 	{
 		input = PlayerInput.MakeForPlatform (index);
+	}
+
+	void Board_OnHitFloor (Vector3 localPoint, Vector3 upVectorAtTime)
+	{
+		if (upVectorAtTime.y > 0.8f) {
+			Debug.Log (upVectorAtTime.y);
+		} else {
+			FallIfFallAmountTooHigh (1f);
+		}
 	}
 
 	private void Update ()
@@ -444,7 +457,7 @@ public class PlayerController : MonoBehaviour
 		FallIfFallAmountTooHigh ();
 
 		{
-			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude) {
+			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude && board.IsGrounded) {
 				float stretch = smooth.magnitude - board.Velocity.magnitude;
 				float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
 				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
@@ -452,6 +465,11 @@ public class PlayerController : MonoBehaviour
 		}
 
 		HandleMetaInput ();
+	}
+
+	public void AddInitialImpulse()
+	{
+		board.AddInitialImpulse ();
 	}
 
 	public Vector2 GetFrontFootDelayedInput ()
@@ -581,6 +599,9 @@ public class PlayerController : MonoBehaviour
 
 			bodyEffect.torque *= Mathf.Lerp (1f, RiderProfile.crossTorqueMultipllier, bodyEffect.crossingDirections01);
 		}
+
+		// Used for air control only
+		bodyEffect.airFrontPitch101 = (front.y + back.y)/2f;
 
 		bodyEffect.isFallen = IsFalling;
 

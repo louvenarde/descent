@@ -59,6 +59,7 @@ public class Level : MonoBehaviour {
 
 			player.transform.position = spawnPosition;
 			player.transform.rotation = spawnRotation;
+			player.AddInitialImpulse ();
 		}
 	}
 

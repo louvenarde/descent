@@ -98,13 +98,22 @@ public class CameraEffects : MonoBehaviour {
 			vignetteChroma.enabled = false;
 		}
 
-		saturation.SaturationAmount01 = Mathf.Lerp(saturationRange.x, saturationRange.y, saturationAmount);
+		if (ctrl && ctrl.IsFalling) {
+			saturation.SaturationAmount01 = 0f;
+		}
+		else
+		{
+			saturation.SaturationAmount01 = Mathf.Lerp(saturationRange.x, saturationRange.y, saturationAmount);
+		}
 	}
 
 
 	private void UpdateDof(PlayerController ctrl)
 	{
-		if (!chronometer.IsRunning ()) {
+		if (ctrl.IsFalling) {
+			dofAmount = 1f;
+		}
+		else if (!chronometer.IsRunning ()) {
 			dofAmount = 0f;
 		} else {
 			if (ctrl.InCinematicAirTime && !ctrl.IsDescending) {
@@ -119,16 +128,18 @@ public class CameraEffects : MonoBehaviour {
 
 	private void UpdateSaturation(PlayerController controller)
 	{
+		{
+			saturationAmount = controller.smoothStableSpeedAmount;
 
-		if (chronometer.IsAvailable ()) {
-			if (chronometer.IsRunning ()) {
-				saturationAmount = Mathf.Clamp01 (saturationAmount + Time.deltaTime);
-			} else if (chronometer.GetTimeSeconds() <= 0f){
-				saturationAmount = 0F;
-			}
-		} else {
-			saturationAmount = 1f;
+//		if (chronometer.IsAvailable ()) {
+//			if (chronometer.IsRunning ()) {
+//				saturationAmount = Mathf.Clamp01 (saturationAmount + Time.deltaTime);
+//			} else if (chronometer.GetTimeSeconds() <= 0f){
+//				saturationAmount = 0F;
+//			}
+//		} else {
+//			saturationAmount = 1f;
+//		}
 		}
-
 	}
 }

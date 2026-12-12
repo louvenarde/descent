@@ -23,9 +23,13 @@ public class SpeedometerUI : MonoBehaviour
 				PlayerController player = Game.i.GetPlayer (0);
 
 				if (player != null) {
-					float speed = player.GetSpeedKPH ();
-					if (speedKph) {
-						speedKph.SetText (EMPTY_FMT, Mathf.FloorToInt(speed));
+					canvas.enabled &= !player.IsFalling;
+
+					if (canvas.enabled) {
+						float speed = player.GetSpeedKPH ();
+						if (speedKph) {
+							speedKph.SetText (EMPTY_FMT, Mathf.FloorToInt (speed));
+						}
 					}
 				}
 			}

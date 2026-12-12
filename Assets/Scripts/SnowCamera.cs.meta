@@ -1,10 +1,13 @@
 fileFormatVersion: 2
 guid: fffece0570d294249938b438c4804d6b
-timeCreated: 1790947613
-licenseType: Pro
+timeCreated: 1797096866
+licenseType: Free
 MonoImporter:
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - previousPlane: {instanceID: 0}
+  - follow: {instanceID: 0}
+  - unlitTexShader: {fileID: 10752, guid: 0000000000000000f000000000000000, type: 0}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

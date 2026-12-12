@@ -202,11 +202,13 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     private GameObject treePrefab;
 
+	#if UNITY_EDITOR
     [SerializeField]
     private TreeZone activeTreesLeft = new TreeZone();
 
     [SerializeField]
     private TreeZone activeTreesRight = new TreeZone();
+	#endif
 
     [SerializeField]
     List<Connector> outgoingConnectors;

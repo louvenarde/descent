@@ -25,6 +25,8 @@
 			// make fog work
 			#pragma multi_compile_fog
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
+            #pragma glsl
+			#pragma target 3.0
 
             #include "UnityCG.cginc"
             #include "Lighting.cginc"

@@ -4,6 +4,10 @@ using UnityEngine.Analytics;
 
 public class BoardController : MonoBehaviour
 {
+
+	public delegate void OnHitFloorDelegate(Vector3 localPoint, Vector3 upVectorAtTime);
+	public event OnHitFloorDelegate OnHitFloor;
+
     public struct BodyEffect
     {
         public float torque;
@@ -12,7 +16,8 @@ public class BoardController : MonoBehaviour
         public float tiltSide;
         public bool isFallen;
 		public float crossingDirections01;
-    }
+		public float airFrontPitch101;
+	}
 
 	[System.Serializable]
 	public struct LocalFeatureSwitches
@@ -21,6 +26,7 @@ public class BoardController : MonoBehaviour
 		public bool disableThrustBending;
 		public bool ignoreMaxSpeedCap;
 		public bool disableSympatheticVelocity;
+		public bool levelPlayerWhenDescending;
 	}
 
 	[SerializeField]
@@ -109,6 +115,11 @@ public class BoardController : MonoBehaviour
             }
         );
     }
+
+	public void AddInitialImpulse()
+	{
+		boardBody.AddForce (transform.forward * 2f, ForceMode.VelocityChange);
+	}
 
     void Awake()
     {
@@ -205,7 +216,7 @@ public class BoardController : MonoBehaviour
 
 	private void AlignBoardWithHorizon()
 	{
-		if (velocity.y < 0f) {
+		if (velocity.y < 0f && switches.levelPlayerWhenDescending) {
 			Quaternion targetRotation = Quaternion.Euler(0f, transform.rotation.eulerAngles.y, 0F);
 			transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 90f);
 		}
@@ -259,15 +270,38 @@ public class BoardController : MonoBehaviour
 		float multiplierFromSteepCross = 
 			1f - reducerFromVelocityAngle * currentBodyEffect.crossingDirections01;
 
+		Vector3 axis = transform.up;
 
-        boardBody.AddTorque(
-            boardBody.transform.up
-                * currentBodyEffect.torque
-                * ControlFromVelocity01
-				* multiplierFromSteepCross // This will have no effect except when we're climbing up AND crossing
-                * Time.deltaTime,
-            ForceMode.Acceleration
-        );
+		if (IsGrounded) {
+			// Horizontal rotaiton only
+
+		} else {
+			Vector3 bankAxis = transform.forward;
+			axis = Vector3.Lerp(bankAxis, axis, currentBodyEffect.crossingDirections01);
+		}
+
+		boardBody.AddTorque(
+			axis
+			* currentBodyEffect.torque
+			* ControlFromVelocity01
+			* multiplierFromSteepCross // This will have no effect except when we're climbing up AND crossing
+			* Time.deltaTime,
+			ForceMode.Acceleration
+		);
+
+//		if (!IsGrounded) {
+//			// Additional pitch torque
+//			Vector3 pitchAxis = transform.right * Mathf.Sign(currentBodyEffect.airFrontPitch101);
+//			axis = Vector3.Lerp (axis, pitchAxis, Mathf.Abs(currentBodyEffect.airFrontPitch101));
+//			boardBody.AddTorque(
+//				axis
+//				* currentBodyEffect.torque
+//				* ControlFromVelocity01
+//				* multiplierFromSteepCross // This will have no effect except when we're climbing up AND crossing
+//				* Time.deltaTime,
+//				ForceMode.Acceleration
+//			);
+//		}
     }
 
 	private void ModifyGripFromBodyEffect()
@@ -369,6 +403,15 @@ public class BoardController : MonoBehaviour
 
 		return wasGrounded != IsGrounded;
     }
+
+	void OnCollisionEnter(Collision other)
+	{
+		if (OnHitFloor != null)
+		{
+			OnHitFloor.Invoke (transform.InverseTransformPoint(other.contacts [0].point), transform.up);
+		}
+	}
+
 
 #if DEBUG
     void OnDrawGizmos()

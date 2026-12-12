@@ -53,7 +53,11 @@ public class Chronometer : MonoBehaviour
 
 	private void Update()
 	{
-		if (chronometerIsRunning) {
+		if (Game.i.GetPlayer (0).IsFalling) {
+			chronometerIsAvailable = false;
+		}
+
+		if (chronometerIsRunning && chronometerIsAvailable) {
 			currentTimeMiliseconds += (uint)(Time.deltaTime * 1000);
 		}
 	}

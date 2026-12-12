@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.Networking.Types;
 
 [ExecuteInEditMode]
 public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
@@ -72,6 +70,7 @@ public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
         return points[pointIndex];
     }
 
+	#if UNITY_EDITOR
     public void SetControlPoint(int pointIndex, Vector3 point)
     {
         if (pointIndex % 3 == 0)
@@ -176,6 +175,7 @@ public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
         }
         points[enforcedIndex] = middle + enforcedTangent;
     }
+	#endif
 
     public Vector3 GetPoint(float t)
     {
@@ -245,6 +245,7 @@ public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
         return res = Quaternion.AngleAxis(GetBankingAt(t), GetForward(t)) * res;
     }
 
+	#if UNITY_EDITOR
     public void AddCurve()
     {
         Vector3 forward = GetForward(1.0f);
@@ -312,4 +313,5 @@ public class BezierSpline : MonoBehaviour, ISerializationCallbackReceiver
             PointMode.Free
         };
     }
+	#endif
 }
