@@ -413,13 +413,14 @@ public class PlayerController : MonoBehaviour
 
 	public void SetPlayerIndex (byte index)
 	{
+		var pads = Input.GetJoystickNames ();
 		input = PlayerInput.MakeForPlatform (index);
 	}
 
 	void Board_OnHitFloor (Vector3 localPoint, Vector3 upVectorAtTime)
 	{
 		if (upVectorAtTime.y > 0.8f) {
-			Debug.Log (upVectorAtTime.y);
+			// Ok
 		} else {
 			FallIfFallAmountTooHigh (1f);
 		}
@@ -585,10 +586,12 @@ public class PlayerController : MonoBehaviour
 			torqueEffect = frontTorqueEffect + backTorqueEffect;
 		}
 
+		float controlFromVelocityMultiplier = board.IsGrounded ? 1f : RiderProfile.torqueControlFromVelocityAmount.Evaluate (GetStableSpeedAmount ());
+
 		bodyEffect.torque = 
             RiderProfile.torqueEffect *
-		torqueEffect *
-		RiderProfile.torqueControlFromVelocityAmount.Evaluate (GetStableSpeedAmount ());
+			torqueEffect *
+			controlFromVelocityMultiplier;
 		
 		bodyEffect.tiltSide = RiderProfile.tiltEffectMultiplier * Mathf.Lerp (back.x, front.x, Mathf.Abs (front.x));
 		bodyEffect.steepnessVelocityMultiplier = (GetSpeedMultiplierFromWeightDistribution () - 1f) * RiderProfile.weightSpeedBoostKmh;
@@ -597,11 +600,26 @@ public class PlayerController : MonoBehaviour
 		if (Mathf.Sign (front.x) != Mathf.Sign (back.x)) {
 			bodyEffect.crossingDirections01 = Mathf.Abs (back.x) * Mathf.Abs (front.x);
 
-			bodyEffect.torque *= Mathf.Lerp (1f, RiderProfile.crossTorqueMultipllier, bodyEffect.crossingDirections01);
+			if (board.IsGrounded) {
+				// No torque multiplier in the air because we use cross direction for something else
+				bodyEffect.torque *= Mathf.Lerp (1f, RiderProfile.crossTorqueMultiplier, bodyEffect.crossingDirections01);
+			} else {
+				bodyEffect.torque *= RiderProfile.crossTorqueMultiplier;
+			}
 		}
 
 		// Used for air control only
-		bodyEffect.airFrontPitch101 = (front.y + back.y)/2f;
+		if (board.IsGrounded)
+		{
+			bodyEffect.airPitch = 0f;
+		}
+		else
+		{
+			bodyEffect.airPitch = 
+				RiderProfile.torqueEffect *
+				((front.y + back.y)/2f) *
+				controlFromVelocityMultiplier;
+		}
 
 		bodyEffect.isFallen = IsFalling;
 

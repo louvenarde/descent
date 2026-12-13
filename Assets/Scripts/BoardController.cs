@@ -16,7 +16,7 @@ public class BoardController : MonoBehaviour
         public float tiltSide;
         public bool isFallen;
 		public float crossingDirections01;
-		public float airFrontPitch101;
+		public float airPitch;
 	}
 
 	[System.Serializable]
@@ -166,6 +166,10 @@ public class BoardController : MonoBehaviour
 
 					float dot = Vector3.Dot (transform.forward, Velocity.normalized);
 					gripMultiplier = Mathf.Clamp01 (dot); // If we landed facing velocity we keep the grip, otherwise we lose it
+
+                    // Remove extra angular velocity from airtime figures
+                    // boardBody.angularVelocity = new Vector3(0f, boardBody.angularVelocity.y, 0f);
+					boardBody.angularVelocity = Vector3.zero;
 				}
 			}
 
@@ -276,7 +280,7 @@ public class BoardController : MonoBehaviour
 			// Horizontal rotaiton only
 
 		} else {
-			Vector3 bankAxis = transform.forward;
+			Vector3 bankAxis = -transform.forward;
 			axis = Vector3.Lerp(bankAxis, axis, currentBodyEffect.crossingDirections01);
 		}
 
@@ -289,19 +293,16 @@ public class BoardController : MonoBehaviour
 			ForceMode.Acceleration
 		);
 
-//		if (!IsGrounded) {
-//			// Additional pitch torque
-//			Vector3 pitchAxis = transform.right * Mathf.Sign(currentBodyEffect.airFrontPitch101);
-//			axis = Vector3.Lerp (axis, pitchAxis, Mathf.Abs(currentBodyEffect.airFrontPitch101));
-//			boardBody.AddTorque(
-//				axis
-//				* currentBodyEffect.torque
-//				* ControlFromVelocity01
-//				* multiplierFromSteepCross // This will have no effect except when we're climbing up AND crossing
-//				* Time.deltaTime,
-//				ForceMode.Acceleration
-//			);
-//		}
+		if (!IsGrounded) {
+			// Additional pitch torque
+			boardBody.AddTorque(
+				transform.right
+				* currentBodyEffect.airPitch
+				* ControlFromVelocity01
+				* Time.deltaTime,
+				ForceMode.Acceleration
+			);
+		}
     }
 
 	private void ModifyGripFromBodyEffect()

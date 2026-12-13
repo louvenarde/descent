@@ -23,7 +23,7 @@ public class RiderProfile : ScriptableObject
 	public float torqueEffect = 100f;
 
 	[Range(1f, 30f)]
-	public float crossTorqueMultipllier = 5f;
+	public float crossTorqueMultiplier = 5f;
 
     public AnimationCurve torqueControlFromVelocityAmount = AnimationCurve.Linear(0f, 1f, 1f, 1f);
 

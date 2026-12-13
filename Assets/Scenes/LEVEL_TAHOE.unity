@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.6066429, g: 0.6565499, b: 0.96568817, a: 1}
+  m_IndirectSpecularColor: {r: 0.60664296, g: 0.6565499, b: 0.96568817, a: 1}
 --- !u!157 &3
 LightmapSettings:
   m_ObjectHideFlags: 0
@@ -8549,7 +8549,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &84100136
 RectTransform:
   m_ObjectHideFlags: 0
@@ -78035,6 +78035,8 @@ MonoBehaviour:
   maxFov: 100
   cameraComponent: {fileID: 886539750}
   speedLines: {fileID: 1156344454}
+  maxBankingDegrees: 5
+  bankAdjustmentSpeed: 2
 --- !u!114 &886539753
 MonoBehaviour:
   m_ObjectHideFlags: 0

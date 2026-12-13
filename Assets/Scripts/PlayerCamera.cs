@@ -24,6 +24,12 @@ public class PlayerCamera : MonoBehaviour {
 	[SerializeField]
 	private ParticleSystem speedLines;
 
+	[SerializeField]
+	private float maxBankingDegrees = 15;
+
+	[SerializeField]
+	private float bankAdjustmentSpeed = 5f;
+
 	private PlayerController controller;
 
 	private PlayerAnimation playerAnim;
@@ -31,6 +37,8 @@ public class PlayerCamera : MonoBehaviour {
 	private SmoothVector smoothPlayerPosition = new SmoothVector();
 
 	private float playerAdditionalTargetPositionOffset = 0f;
+
+	private float currentBanking = 0f;
 
 	private void Start()
 	{
@@ -89,6 +97,13 @@ public class PlayerCamera : MonoBehaviour {
 			if (speedLines) {
 				speedLines.startColor = new Color (1f, 1f, 1f, speed01);
 			}
+
+			float delayedInput = (controller.GetFrontFootDelayedInput ().x + controller.GetBackFootDelayedInput ().x) / 2f;
+			float banking = Mathf.Lerp (-maxBankingDegrees, maxBankingDegrees, (delayedInput + 1) /2f);
+
+			currentBanking = Mathf.Lerp(currentBanking, banking, bankAdjustmentSpeed * Time.deltaTime);
+
+			transform.Rotate(-currentBanking * Vector3.forward, Space.Self);
 		}
 	}
 
