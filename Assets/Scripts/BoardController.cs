@@ -99,19 +99,20 @@ public class BoardController : MonoBehaviour
     {
         return string.Join("\n",
             new string[] {
-                string.Format("Velocity angle: {0}°", velocityAngle.ToString("n0")),
+				string.Format("Velocity angle: {0}°", velocityAngle.ToString("n0")),
                 string.Format("Smooth velocity angle: {0}°", smoothVelocityAngle.Get().ToString("n0")),
                 string.Format("Friction: {0}", dynamicPhysicsMaterial.dynamicFriction.ToString("n2")),
                 string.Format("Ground hits: {0}", groundHits),
                 string.Format("Grounded: {0}", IsGrounded),
                 string.Format("Raw velocity: {0}", velocity),
                 string.Format("Edge friction: {0}%", (GetEdgeFrictionAmount01() * 100).ToString("n0")),
-				string.Format("Grip multiplier: {0}%", (gripMultiplier * 100).ToString("n0")),
+				string.Format("<color=red>Grip multiplier: {0}%</color>", (gripMultiplier * 100).ToString("n0")),
 				string.Format("BE X Dir: {0}%", (currentBodyEffect.crossingDirections01 * 100).ToString("n0")),
                 string.Format("BE Torque: {0}", (currentBodyEffect.torque).ToString("n1")),
                 string.Format("BE Steep Incr: x{0}", (currentBodyEffect.steepnessVelocityMultiplier).ToString("n2")),
                 string.Format("BE Frix Incr: {0}%", (currentBodyEffect.frictionIncrease * 100).ToString("n0")),
 				string.Format("BE Tilt Side: {0}", (currentBodyEffect.tiltSide).ToString("n1")),
+				string.Format("Angular velocity: {0}° {1}° {2}°", (boardBody.angularVelocity.x / Time.fixedDeltaTime).ToString("n0"), (boardBody.angularVelocity.y / Time.fixedDeltaTime).ToString("n0"), (boardBody.angularVelocity.z / Time.fixedDeltaTime).ToString("n0")),
             }
         );
     }
