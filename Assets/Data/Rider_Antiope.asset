@@ -37,7 +37,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 0
   tiltEffectMultiplier: 0.5
-  weightSpeedBoostKmh: 45
+  weightSpeedBoostKmh: 10
   punishment:
     backCrossPunishmentEffect: 80
     backFacingVelocityPunishmentEffect: 1000
@@ -45,8 +45,8 @@ MonoBehaviour:
     backwardAndStoppedPunish: 1
     strongVelocityDecreasePunishmentEffect: 300
   airtimeSpeedBuffering:
-    speedGainKmhPerSecond: 30
-    speedGainSpinMultiplier: 4
-    speedGainTiltMultiplier: 4
-    speedGainBankMultiplier: 4
+    speedGainKmhPerSecond: 10
+    speedGainSpinMultiplier: 1
+    speedGainTiltMultiplier: 1
+    speedGainBankMultiplier: 1
     speedBoostLifespanSeconds: 1

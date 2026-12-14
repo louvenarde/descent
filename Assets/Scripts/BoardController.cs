@@ -263,18 +263,15 @@ public class BoardController : MonoBehaviour
 		boardBody.AddForce (
 			boardBody.transform.forward
 			* currentBodyEffect.additionalThrustMs
-			 * 9 // !!! why !!
 			//* noseDiveTendency
-			* Time.deltaTime,
-			ForceMode.Acceleration
+			, ForceMode.Acceleration
 		);
 
 		if (currentBodyEffect.additionalBufferedSpeedImpulse > 0f) {
 			boardBody.AddForce (
 				boardBody.transform.forward
 				* currentBodyEffect.additionalBufferedSpeedImpulse
-				* Time.deltaTime,
-				ForceMode.VelocityChange
+				, ForceMode.VelocityChange
 			);
 		}
     }
