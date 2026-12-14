@@ -247,7 +247,9 @@ public class TerrainPiece : MonoBehaviour
                     vxZSpline--;
                 float splineLocation = (pieceIndex * nbQuadLength + vxZSpline) / (float)(generator.spline.CurveCount * nbQuadLength);
                 Vector3 globalPos = ApplySpline(generator.spline, splineLocation, localPos);
-                globalPos.y += Mathf.PerlinNoise(globalPos.x / 10.0f, globalPos.z / 10.0f) * 0.5f;
+
+                // TODO expose in a parameter and blend between piece
+                //globalPos.y += Mathf.PerlinNoise(globalPos.x / 10.0f, globalPos.z / 10.0f) * 0.5f;
 
                 points.Add(transform.InverseTransformPoint(globalPos));
                 uv0.Add(new Vector2(normalizedX, normalizedZ));
