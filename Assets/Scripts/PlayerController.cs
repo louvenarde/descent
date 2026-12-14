@@ -438,6 +438,10 @@ public class PlayerController : MonoBehaviour
 	{
 		input.Refresh ();
 
+		if (Game.i.IsLoading) {
+			return;
+		}
+
 		delayedFootInput [PlayerController.LEFT] = 
             Vector2.Lerp (
 			delayedFootInput [PlayerController.LEFT], LeftFootInput, Mathf.Clamp01 (Time.deltaTime * RiderProfile.legResponsiveness)

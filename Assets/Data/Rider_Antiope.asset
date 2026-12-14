@@ -37,7 +37,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 0
   tiltEffectMultiplier: 0.5
-  weightSpeedBoostKmh: 30
+  weightSpeedBoostKmh: 45
   punishment:
     backCrossPunishmentEffect: 80
     backFacingVelocityPunishmentEffect: 1000

@@ -30,6 +30,8 @@ public class Level : MonoBehaviour {
 	[SerializeField]
 	private Transform[] playerSpawns;
 
+	private float killZ = -1000f;
+
 	private List<Gate> activeGates = new List<Gate>();
 
 	// Use this for initialization
@@ -60,6 +62,23 @@ public class Level : MonoBehaviour {
 			player.transform.position = spawnPosition;
 			player.transform.rotation = spawnRotation;
 			player.AddInitialImpulse ();
+		}
+	}
+
+	private void Update()
+	{
+		if (!Game.i.IsLoading)
+		{
+			for (byte i = 0; i < Game.PLAYER_COUNT; i++) {
+				var player = Game.i.GetPlayer (i);
+				if (player) {
+					if (player.Board.position.y < killZ) {
+						Game.i.RestartLevel ();
+						break;
+					}
+				}
+			}
+		
 		}
 	}
 
@@ -113,6 +132,8 @@ public class Level : MonoBehaviour {
 		activeGates.AddRange (splitSegmentGates);
 
 		RegisterGates ();
+
+		SetKillZ ();
 	}
 
 	private void RegisterGates()
@@ -120,6 +141,14 @@ public class Level : MonoBehaviour {
 		for (int i = 0; i < activeGates.Count; i++) {
 			activeGates[i].OnGateTriggered += OnGateTriggeredCallback;
 		}
+	}
+
+	private void SetKillZ()
+	{
+		for (int i = 0; i < activeGates.Count; i++) {
+			killZ = Mathf.Min(activeGates [i].transform.position.y - 10f, killZ);
+		}
+
 	}
 
 	void OnGateTriggeredCallback (Gate gate, PlayerController player)

@@ -2,9 +2,27 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Assertions;
+using System.Collections.Generic;
 
 public static class MathsToolkit
 {
+
+	public static int GetClosestPointFrom(this IList<Vector3> points, Vector3 point)
+	{
+		float closestDist = float.PositiveInfinity;
+		int index = 0;
+		for (int i = 0; i < points.Count; i++) {
+			float mag = (points [i] - point).sqrMagnitude;
+
+			if (mag < closestDist) {
+				closestDist = mag;
+				index = i;
+			}
+		}
+
+		return index;
+	}
+
     public static float GetTriangleArea(this Vector3[] triangle)
     {
         float sideA = (triangle[0] - triangle[1]).magnitude;

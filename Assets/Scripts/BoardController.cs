@@ -155,7 +155,7 @@ public class BoardController : MonoBehaviour
     }
 
     private void FixedUpdate()
-    {
+	{
         Vector3 newVelocity = transform.position - lastPosition;
 		velocity = newVelocity;
 
@@ -232,7 +232,7 @@ public class BoardController : MonoBehaviour
 
 	private void CapMaximumSpeed()
 	{
-		float maxSpeedMs = profile.maxSpeedKmh / 3.6f;
+		float maxSpeedMs = (profile.maxSpeedKmh + currentBodyEffect.additionalBufferedSpeedImpulse) / 3.6f;
 		float bodyVelocity = boardBody.velocity.magnitude;
 		float overstep = bodyVelocity - maxSpeedMs;
 

@@ -28,7 +28,10 @@ public class SlowMotion : MonoBehaviour
 
 		bool mustSlowMo = false;
 
-		if (ctrl) {
+		if (Game.i.IsLoading) {
+			mustSlowMo = true;
+		}
+		else if (ctrl) {
 			if (ctrl.InCinematicAirTime) {
 				if (!ctrl.IsDescending || !onlySlowMoInAscendingPhase) {
 					mustSlowMo = true;

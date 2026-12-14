@@ -7,7 +7,7 @@ public class RestartTrigger : Gate
 	{
 		this.OnGateTriggered += (Gate gate, PlayerController player) => 
 		{
-			if (Game.i)
+			if (Game.i && !Game.i.IsLoading)
 			{
 				Game.i.RestartLevel(true);
 			}

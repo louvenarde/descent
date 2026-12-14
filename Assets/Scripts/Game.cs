@@ -47,9 +47,19 @@ public class Game : MonoBehaviour
 
 	public void RestartLevel(bool gentleFade=false)
 	{
-		loadingToken++;
-		UnityEngine.SceneManagement.SceneManager.LoadScene (UnityEngine.SceneManagement.SceneManager.GetActiveScene ().name);
-		loadingToken--;
+		if (IsLoading) {
+			Debug.LogError ("Cannot restart Level, i'm already loading");
+			return;
+		}
+
+		Debug.Log ("Restarting level (gently? " + gentleFade + ")");
+
+		if (gentleFade) {
+			StartCoroutine (RestartLevelRoutine ());
+		}
+		else{
+			ReloadLevelScene ();
+		}
 	}
 
 	public void OnceLevelLoaded(Action callback)
@@ -108,5 +118,44 @@ public class Game : MonoBehaviour
 		}
 
 		return false;
+	}
+
+	private void ReloadLevelScene()
+	{
+		UnityEngine.SceneManagement.SceneManager.LoadScene (UnityEngine.SceneManagement.SceneManager.GetActiveScene ().name);
+	}
+
+	private IEnumerator RestartLevelRoutine()
+	{
+		loadingToken++;
+
+		GameObject obj = new GameObject ("whiteFader");
+		obj.transform.parent = this.transform;
+
+		Canvas canvas = obj.AddComponent<Canvas> ();
+		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+		canvas.sortingOrder = 1000; // dw about it
+
+		var image = obj.AddComponent<UnityEngine.UI.Image> ();
+
+		var group = obj.AddComponent<CanvasGroup> ();
+
+		group.alpha = 0f;
+
+		while (group.alpha < 1f) {
+			group.alpha += Time.unscaledDeltaTime;
+			yield return null;
+		}
+
+		ReloadLevelScene ();
+
+		while (group.alpha > 0f) {
+			group.alpha -= Time.unscaledDeltaTime;
+			yield return null;
+		}
+
+		GameObject.Destroy (obj);
+
+		loadingToken--;
 	}
 }
