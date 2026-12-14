@@ -14,7 +14,7 @@ MonoBehaviour:
   maxStableSpeedKph: 120
   legResponsiveness: 20
   torqueEffect: 350
-  crossTorqueMultipllier: 10
+  crossTorqueMultiplier: 5
   torqueControlFromVelocityAmount:
     serializedVersion: 2
     m_Curve:
@@ -44,3 +44,9 @@ MonoBehaviour:
     impactPunishmentEffect: 150
     backwardAndStoppedPunish: 1
     strongVelocityDecreasePunishmentEffect: 300
+  airtimeSpeedBuffering:
+    speedGainKmhPerSecond: 30
+    speedGainSpinMultiplier: 4
+    speedGainTiltMultiplier: 4
+    speedGainBankMultiplier: 4
+    speedBoostLifespanSeconds: 1

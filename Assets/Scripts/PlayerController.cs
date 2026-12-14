@@ -374,6 +374,8 @@ public class PlayerController : MonoBehaviour
 
 	public PlayerAnimation Animation { get { return playerAnimation; } }
 
+	public float StoredBonusSpeedKph {get {return accumulatedBonusSpeedKph;}}
+
 	public readonly SmoothFloat smoothSpeedKPH = new SmoothFloat ();
 
 	public readonly SmoothFloat smoothStableSpeedAmount = new SmoothFloat ();
@@ -396,11 +398,17 @@ public class PlayerController : MonoBehaviour
 	// TODO Move to Game for persistence
 	private static bool waitingForMetaKeyRelease;
 
+	private float accumulatedBonusSpeedKph;
+
+	private float accumulatedBonusSpeedSpendRate;
+
 	private float airTimeSeconds;
 
 	private bool isDescending;
 
 	private bool isFalling;
+
+	private bool wasGrounded;
 
 	private void Awake ()
 	{
@@ -440,6 +448,18 @@ public class PlayerController : MonoBehaviour
 			delayedFootInput [PlayerController.RIGHT], RightFootInput, Mathf.Clamp01 (Time.deltaTime * RiderProfile.legResponsiveness)
 		);
 
+		RefreshAirTime ();
+
+		if (board.IsGrounded) {
+			if (!wasGrounded) {
+				accumulatedBonusSpeedSpendRate = accumulatedBonusSpeedKph / RiderProfile.airtimeSpeedBuffering.speedBoostLifespanSeconds;
+			}
+
+			SpendBufferedSpeed ();
+		} else {
+			AccumulateAirTimeSpeed ();
+		}
+
 		smoothSpeedKPH.Add (GetSpeedKPH ());
 		smoothStableSpeedAmount.Add (GetStableSpeedAmount ());
 		smoothSpeedDirection.Add (GetSpeedDirection ());
@@ -453,7 +473,6 @@ public class PlayerController : MonoBehaviour
 		SendBodyEffectToBoard ();
 		SendPostureToAnimCharacter ();
 
-		RefreshAirTime ();
 
 		FallIfFallAmountTooHigh ();
 
@@ -466,6 +485,8 @@ public class PlayerController : MonoBehaviour
 		}
 
 		HandleMetaInput ();
+
+		wasGrounded = board.IsGrounded;
 	}
 
 	public void AddInitialImpulse()
@@ -562,6 +583,34 @@ public class PlayerController : MonoBehaviour
 		}
 	}
 
+	private void AccumulateAirTimeSpeed()
+	{
+		if (InCinematicAirTime) {
+
+			float yawMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.y / 180f);
+			float pitchMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.x / 180f);
+			float rollMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.z / 180f);
+
+			yawMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainSpinMultiplier;
+			pitchMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainTiltMultiplier;
+			rollMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainBankMultiplier;
+
+			accumulatedBonusSpeedKph += Time.deltaTime * RiderProfile.airtimeSpeedBuffering.speedGainKmhPerSecond
+				* (1 + yawMultiplier + pitchMultiplier + rollMultiplier);
+		}
+	}
+
+	private void SpendBufferedSpeed()
+	{
+		if (accumulatedBonusSpeedSpendRate > 0f) {
+			if (accumulatedBonusSpeedKph > 0) {
+				accumulatedBonusSpeedKph -= accumulatedBonusSpeedSpendRate * Time.deltaTime;
+			} else {
+				accumulatedBonusSpeedKph = 0f;
+			}
+		}
+	}
+
 	private void SendPostureToAnimCharacter ()
 	{
 		if (playerAnimation) {
@@ -594,7 +643,7 @@ public class PlayerController : MonoBehaviour
 			controlFromVelocityMultiplier;
 		
 		bodyEffect.tiltSide = RiderProfile.tiltEffectMultiplier * Mathf.Lerp (back.x, front.x, Mathf.Abs (front.x));
-		bodyEffect.steepnessVelocityMultiplier = (GetSpeedMultiplierFromWeightDistribution () - 1f) * RiderProfile.weightSpeedBoostKmh;
+		bodyEffect.additionalThrustMs = ((GetSpeedMultiplierFromWeightDistribution () - 1f) * RiderProfile.weightSpeedBoostKmh) / 3.6f;
 
 		bodyEffect.crossingDirections01 = 0f;
 		if (Mathf.Sign (front.x) != Mathf.Sign (back.x)) {
@@ -619,6 +668,10 @@ public class PlayerController : MonoBehaviour
 				RiderProfile.torqueEffect *
 				((front.y + back.y)/2f) *
 				controlFromVelocityMultiplier;
+		}
+
+		if (board.IsGrounded) {
+			bodyEffect.additionalBufferedSpeedImpulse = accumulatedBonusSpeedKph / 3.6f;
 		}
 
 		bodyEffect.isFallen = IsFalling;

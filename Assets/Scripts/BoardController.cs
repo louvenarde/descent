@@ -11,12 +11,13 @@ public class BoardController : MonoBehaviour
     public struct BodyEffect
     {
         public float torque;
-        public float steepnessVelocityMultiplier;
+        public float additionalThrustMs;
         public float frictionIncrease;
         public float tiltSide;
         public bool isFallen;
 		public float crossingDirections01;
 		public float airPitch;
+		public float additionalBufferedSpeedImpulse;
 	}
 
 	[System.Serializable]
@@ -64,6 +65,8 @@ public class BoardController : MonoBehaviour
 
 	public Vector3 LocalVelocity { get { return transform.InverseTransformVector (Velocity); } }
 
+	public Vector3 AngularVelocityDegsPerSecond { get { return boardBody.angularVelocity * Mathf.Rad2Deg; } }
+
     public float ControlFromVelocity01 { get { return Mathf.Clamp01((3.6f * velocity.magnitude / Time.fixedDeltaTime) / profile.minimumControlVelocityKmh); } }
 
     private Vector3 velocity;
@@ -109,10 +112,10 @@ public class BoardController : MonoBehaviour
 				string.Format("<color=red>Grip multiplier: {0}%</color>", (gripMultiplier * 100).ToString("n0")),
 				string.Format("BE X Dir: {0}%", (currentBodyEffect.crossingDirections01 * 100).ToString("n0")),
                 string.Format("BE Torque: {0}", (currentBodyEffect.torque).ToString("n1")),
-                string.Format("BE Steep Incr: x{0}", (currentBodyEffect.steepnessVelocityMultiplier).ToString("n2")),
+                string.Format("BE Thrust Bonus: {0}km/h", (currentBodyEffect.additionalThrustMs * 3.6f).ToString("n2")),
                 string.Format("BE Frix Incr: {0}%", (currentBodyEffect.frictionIncrease * 100).ToString("n0")),
 				string.Format("BE Tilt Side: {0}", (currentBodyEffect.tiltSide).ToString("n1")),
-				string.Format("Angular velocity: {0}° {1}° {2}°", (boardBody.angularVelocity.x / Time.fixedDeltaTime).ToString("n0"), (boardBody.angularVelocity.y / Time.fixedDeltaTime).ToString("n0"), (boardBody.angularVelocity.z / Time.fixedDeltaTime).ToString("n0")),
+				string.Format("Angular velocity: {0}°/s {1}°/s {2}°/s", (Mathf.Rad2Deg * boardBody.angularVelocity.x).ToString("n0"), (Mathf.Rad2Deg * boardBody.angularVelocity.y).ToString("n0"), (Mathf.Rad2Deg * boardBody.angularVelocity.z).ToString("n0")),
             }
         );
     }
@@ -257,13 +260,23 @@ public class BoardController : MonoBehaviour
 
     private void ModifySpeedFromBodyEffect()
     {
+		boardBody.AddForce (
+			boardBody.transform.forward
+			* currentBodyEffect.additionalThrustMs
+			 * 9 // !!! why !!
+			//* noseDiveTendency
+			* Time.deltaTime,
+			ForceMode.Acceleration
+		);
+
+		if (currentBodyEffect.additionalBufferedSpeedImpulse > 0f) {
 			boardBody.AddForce (
 				boardBody.transform.forward
-				* currentBodyEffect.steepnessVelocityMultiplier * 3.6f
-				//* noseDiveTendency
+				* currentBodyEffect.additionalBufferedSpeedImpulse
 				* Time.deltaTime,
-				ForceMode.Acceleration
+				ForceMode.VelocityChange
 			);
+		}
     }
 
     private void AddTorqueFromBodyEffect()

@@ -13,6 +13,24 @@ public class RiderProfile : ScriptableObject
 		public float strongVelocityDecreasePunishmentEffect = 100f;
 	}
 
+	[System.Serializable]
+	public class AirtimeSpeedBuffering
+	{
+		[Range(0f, 40f)]
+		public float speedGainKmhPerSecond = 10;
+
+		[Range(1f, 4f)]
+		public float speedGainSpinMultiplier = 1f;
+
+		[Range(1f, 4f)]
+		public float speedGainTiltMultiplier = 1f;
+
+		[Range(1f, 4f)]
+		public float speedGainBankMultiplier = 1f;
+
+		public float speedBoostLifespanSeconds = 1f;
+	}
+
     [Range(10, 300)]
     public int maxStableSpeedKph;
 
@@ -30,8 +48,11 @@ public class RiderProfile : ScriptableObject
     [Range(0.1f, 1f)]
     public float tiltEffectMultiplier = 0.5f;
 
-    [Range(0.1f, 1f)]
+    [Range(0f, 60f)]
     public float weightSpeedBoostKmh = 30f;
 
+
 	public Punishment punishment = new Punishment();
+
+	public AirtimeSpeedBuffering airtimeSpeedBuffering = new AirtimeSpeedBuffering();
 }
