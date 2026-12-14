@@ -57,6 +57,11 @@ public class BoardController : MonoBehaviour
     [SerializeField]
     private LayerMask groundMask = new LayerMask() { value = 0xFFFF };
 
+	[SerializeField]
+	private SphereCollider mainWorldCollider;
+
+	public Vector3 LocalCollisionCenter { get { return mainWorldCollider.center; } }
+
     public bool IsGrounded { get { return groundHits > 0; } }
 
 	public float NoseDiveAmountM101 { get { return noseDiveTendency; } }

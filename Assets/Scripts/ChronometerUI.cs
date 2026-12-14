@@ -16,7 +16,7 @@ public class ChronometerUI : MonoBehaviour
 	private TextMeshProUGUI miliseconds;
 
 	[SerializeField]
-	private Canvas canvas;
+	private CanvasGroup canvas;
 
 	private Chronometer chronometer;
 
@@ -38,11 +38,11 @@ public class ChronometerUI : MonoBehaviour
 	void Update ()
 	{
 		if (canvas && chronometer) {
-			canvas.enabled = Game.i && Game.i.Level && chronometer.IsAvailable();
+			bool canvasEnabled = Game.i && Game.i.Level && chronometer.IsAvailable();
 
 			float time = chronometer.GetTimeSeconds ();
 
-			if (canvas.enabled) {
+			if (canvasEnabled) {
 				if (minutes) {
 					FormatNumberToBuff (Mathf.FloorToInt (time / 60f));
 					minutes.SetCharArray (buff, 1, 2);
@@ -58,6 +58,8 @@ public class ChronometerUI : MonoBehaviour
 					miliseconds.SetCharArray (buff, 0, 3);
 				}
 			}
+
+			canvas.alpha = canvasEnabled ? 1f : 0f;
 		}
 	}
 
