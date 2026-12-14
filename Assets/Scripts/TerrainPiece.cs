@@ -36,11 +36,6 @@ public class TerrainPiece : MonoBehaviour
         [SerializeField]
         private List<GameObject> activeTrees = new List<GameObject>();
 
-
-
-        [SerializeField]
-        private Vector3[] zonePoints = new Vector3[4];
-
         public void Clear()
         {
             for (int i = 0; i < activeTrees.Count; i++)
@@ -54,121 +49,7 @@ public class TerrainPiece : MonoBehaviour
             activeTrees.Clear();
         }
 
-        private int GetBoundaryVertexIndex(int sideCount, int x, int y)
-        {
-            int i = x * sideCount + y;
-            return i;
-        }
-
-        public void PlaceTrees(Mesh onMesh, TerrainPiece parent, float density01, GameObject treePrefab, bool leftSide)
-        {
-            System.Random random = new System.Random(parent.GetHashCode());
-            List<Vector2> sidePos = leftSide ? parent.outgoingConnectors.Last().leftSide : parent.outgoingConnectors.Last().rightSide;
-
-            int nbVertLength = sidePos.Count;
-            int nbQuadLength = nbVertLength - 1;
-
-            int sideCount = onMesh.vertexCount / nbVertLength;
-
-            int[] squareArea = new int[4];
-
-
-            squareArea[0] = GetBoundaryVertexIndex(sideCount, nbVertLength / 2, 0);
-            squareArea[1] = GetBoundaryVertexIndex(sideCount, nbVertLength / 2, sideCount - 1);
-            squareArea[2] = GetBoundaryVertexIndex(sideCount, nbVertLength - 1, 0);
-            squareArea[3] = GetBoundaryVertexIndex(sideCount, nbVertLength - 1, sideCount - 1);
-
-            int[] triangleA = new int[]
-            {
-                 squareArea[0],
-                 squareArea[1],
-                 squareArea[2],
-            };
-
-            int[] triangleB = new int[]
-            {
-                 squareArea[2],
-                 squareArea[3],
-                 squareArea[1],
-            };
-
-            int[][] triangles = new int[][] { triangleA, triangleB };
-
-            const float MIN_DISTANCE_BETWEEN_TREES = 3f;
-
-            for (int i = 0; i < triangles.Length; i++)
-            {
-                int[] triangleIndices = triangles[i];
-                Vector3[] triangle = new Vector3[]
-                {
-                    onMesh.vertices[triangleIndices[0]],
-                    onMesh.vertices[triangleIndices[1]],
-                    onMesh.vertices[triangleIndices[2]]
-                };
-
-                Vector3[] normals = new Vector3[]
-                {
-                    onMesh.normals[triangleIndices[0]],
-                    onMesh.normals[triangleIndices[1]],
-                    onMesh.normals[triangleIndices[2]]
-                };
-
-                float area = triangle.GetTriangleArea();
-                int maxTreePositionsCount = (int)((area / (MIN_DISTANCE_BETWEEN_TREES * MIN_DISTANCE_BETWEEN_TREES)));
-
-                float magA = (triangle[0] - triangle[1]).magnitude;
-                float magB = ((triangle[0] + triangle[1]) / 2f - triangle[2]).magnitude;
-                float totalMag = magA + magB;
-                float randomAWeight = magA / totalMag;
-                float randomBWeight = 1f - randomAWeight;
-
-                int maxX = (int)(maxTreePositionsCount * randomAWeight);
-
-                int treesToPlace = (int)(maxTreePositionsCount * density01);
-
-                HashSet<int> gottenIndices = new HashSet<int>();
-
-                for (int treeToPlaceIndex = 0; treeToPlaceIndex < treesToPlace; treeToPlaceIndex++)
-                {
-                    float randomA = (float)random.NextDouble();
-                    float randomB = (float)random.NextDouble();
-
-                    if (Mathf.PerlinNoise(randomA, randomB) < density01)
-                    {
-
-                        //int randomIndex = (int)((float)random.NextDouble()) * maxTreePositionsCount;
-
-                        //float x = randomIndex / maxX;
-                        //float y = randomIndex % maxX;
-
-                        //if (gottenIndices.Contains(randomIndex))
-                        //{
-                        //    continue;
-                        //}
-
-                        //gottenIndices.Add(randomIndex);
-
-
-                        // TODO Get blended normals for the selected point
-                        // Get closest vertex then fetch normal from index? Probably good enough?
-                        Vector3 randomNormal = MathsToolkit.GetRandomPointInTriangle(normals, randomA, randomB);
-
-                        if (randomNormal.y > 0.5f)
-                        {
-                            Vector3 randomPoint = MathsToolkit.GetRandomPointInTriangle(triangle, randomA, randomB);
-
-							Vector3[] points = onMesh.vertices; // TODO Use index instead so normal can use it too
-							Vector3 point = points.OrderBy ((o) => (o - randomPoint).sqrMagnitude).First();
-							randomPoint.y = point.y;
-
-							PlaceSingleTree(treePrefab, parent.transform, randomPoint);
-                        }
-                    }
-
-                }
-            }
-        }
-        private void PlaceSingleTree(GameObject prefab, Transform parent, Vector3 position)
+        public void PlaceSingleTree(GameObject prefab, Transform parent, Vector3 position)
         {
             // Place tree
             GameObject tree = UnityEngine.Object.Instantiate(prefab, parent) as GameObject;
@@ -202,13 +83,19 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     private GameObject treePrefab;
 
-	#if UNITY_EDITOR
+#if UNITY_EDITOR
     [SerializeField]
     private TreeZone activeTreesLeft = new TreeZone();
 
     [SerializeField]
     private TreeZone activeTreesRight = new TreeZone();
-	#endif
+
+    [SerializeField]
+    private TerrainGenerator generator;
+
+    [SerializeField]
+    private TerrainPieceInputData pieceInputData;
+#endif
 
     [SerializeField]
     List<Connector> outgoingConnectors;
@@ -221,9 +108,11 @@ public class TerrainPiece : MonoBehaviour
     public int Index { get { return pieceIndex; } }
 
 #if UNITY_EDITOR
-    public void Build(TerrainPiece previousPiece, TerrainPieceInputData inputData, BezierSpline spline, int index)
+    public void Build(int index, TerrainPieceInputData inputData, TerrainGenerator terrainGenerator, TerrainPiece previousPiece)
     {
         pieceIndex = index;
+        pieceInputData = inputData;
+        generator = terrainGenerator;
         outgoingConnectors = new List<Connector>();
 
         var lods = mainPieceLODGroup.GetLODs();
@@ -231,7 +120,7 @@ public class TerrainPiece : MonoBehaviour
         {
             if (lodMeshes.Count <= lod)
                 lodMeshes.Add(new Mesh());
-            CreateMesh(lodMeshes[lod], inputData, spline, previousPiece, index, lod);
+            CreateMesh(lodMeshes[lod], previousPiece, lod);
             lods[lod].renderers[0].GetComponent<MeshFilter>().sharedMesh = lodMeshes[lod];
         }
         mainPieceLODGroup.RecalculateBounds();
@@ -240,14 +129,12 @@ public class TerrainPiece : MonoBehaviour
         if (!collider)
             collider = gameObject.AddComponent<MeshCollider>();
 
-
-
-		collider.sharedMesh = lodMeshes [0];
-//		for (int i = 0; i < lodMeshes.Count; i++) {
-//			if (lodMeshes [i].vertexCount < 100 || i == lodMeshes.Count-1) {
-//				collider.sharedMesh = lodMeshes [i];
-//			}
-//		}
+        collider.sharedMesh = lodMeshes[0];
+        //		for (int i = 0; i < lodMeshes.Count; i++) {
+        //			if (lodMeshes [i].vertexCount < 100 || i == lodMeshes.Count-1) {
+        //				collider.sharedMesh = lodMeshes [i];
+        //			}
+        //		}
 
         // Border and barrier creation
         {
@@ -256,30 +143,33 @@ public class TerrainPiece : MonoBehaviour
             MeshFilter[] filters = new MeshFilter[] { meshBarrierLeft, meshBarrierRight };
             bool[] isLeft = new bool[] { true, false };
 
-			for (int side = 0; side < 2; side++) {
-				Mesh barrierMesh = new Mesh ();
+            for (int side = 0; side < 2; side++)
+            {
+                Mesh barrierMesh = new Mesh();
 
-				var borderLods = groups [side].GetLODs ();
-				for (int lod = 0; lod < borderLods.Length; lod++) {
-					Mesh borderTest = new Mesh ();
-					CreateBorder (borderTest, borderInputData [side], spline, inputData.detached ? null : previousPiece, index, lod, isLeft [side]);
-					PlaceTrees (borderTest, borderInputData [side].treeDensity * inputData.treeDensity, isLeft [side]);
-					borderLods [lod].renderers [0].GetComponent<MeshFilter> ().sharedMesh = borderTest;
-				}
+                var borderLods = groups[side].GetLODs();
+                for (int lod = 0; lod < borderLods.Length; lod++)
+                {
+                    Mesh borderTest = new Mesh();
+                    CreateBorder(borderTest, inputData.detached ? null : previousPiece, lod, isLeft[side]);
+                    borderLods[lod].renderers[0].GetComponent<MeshFilter>().sharedMesh = borderTest;
+                }
+                PlaceTrees(inputData.detached ? null : previousPiece, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
 
-				groups [side].RecalculateBounds ();
+                groups[side].RecalculateBounds();
 
-				filters [side].GetComponent<MeshRenderer> ().enabled = borderInputData [side].placeBarriers;
-				if (borderInputData [side].placeBarriers) {
-					CreateBarrier (barrierMesh, spline, index, isLeft [side]);
-					filters [side].sharedMesh = barrierMesh;
-					filters [side].GetComponent<MeshCollider> ().sharedMesh = barrierMesh;
-				}
-			}
+                filters[side].GetComponent<MeshRenderer>().enabled = borderInputData[side].placeBarriers;
+                if (borderInputData[side].placeBarriers)
+                {
+                    CreateBarrier(barrierMesh, index, isLeft[side]);
+                    filters[side].sharedMesh = barrierMesh;
+                    filters[side].GetComponent<MeshCollider>().sharedMesh = barrierMesh;
+                }
+            }
         }
     }
 
-    private void CreateMesh(Mesh inMesh, TerrainPieceInputData inputData, BezierSpline spline, TerrainPiece prevPiece, int index, int lod)
+    private void CreateMesh(Mesh inMesh, TerrainPiece prevPiece, int lod)
     {
         inMesh.Clear();
 
@@ -290,7 +180,7 @@ public class TerrainPiece : MonoBehaviour
         exitConnector.rightSide = new List<Vector2>();
         exitConnector.rightSideExitRow = new List<Vector2>();
 
-        transform.position = spline.GetPoint(index / (float)spline.CurveCount);
+        transform.position = generator.spline.GetPoint(pieceIndex / (float)generator.spline.CurveCount);
 
         List<Vector3> points = new List<Vector3>();
         List<Vector2> uv0 = new List<Vector2>();
@@ -298,13 +188,13 @@ public class TerrainPiece : MonoBehaviour
         List<Vector3> lastRow = new List<Vector3>();
 
         float subdivide = Mathf.Pow(2, lod);
-        int nbQuadWidth = Math.Max(1, (int)(inputData.nbQuadWidth / subdivide));
-        int nbQuadLength = Math.Max(1, (int)(inputData.nbQuadLength / subdivide));
-        float valleyDepth = inputData.valleyDepth;
-        float centerOffset = inputData.centerOffset;
-        AnimationCurve valleyCurveNormalized = inputData.valleyCurveNormalized;
-        float exitWidthMeters = inputData.exitWidthMeters;
-        int connectorInfluencePercent = inputData.connectorInfluencePercent;
+        int nbQuadWidth = Math.Max(1, (int)(pieceInputData.nbQuadWidth / subdivide));
+        int nbQuadLength = Math.Max(1, (int)(pieceInputData.nbQuadLength / subdivide));
+        float valleyDepth = pieceInputData.valleyDepth;
+        float centerOffset = pieceInputData.centerOffset;
+        AnimationCurve valleyCurveNormalized = pieceInputData.valleyCurveNormalized;
+        float exitWidthMeters = pieceInputData.exitWidthMeters;
+        int connectorInfluencePercent = pieceInputData.connectorInfluencePercent;
 
         float connectorInfluence01 = connectorInfluencePercent / (100f);
 
@@ -320,7 +210,7 @@ public class TerrainPiece : MonoBehaviour
                 Assert.IsFalse(float.IsNaN(normalizedZ), "normalizedZ");
 
                 float localConnectorInfluence01 = connectorInfluence01;
-                if (vxZ == 0 && !inputData.detached)
+                if (vxZ == 0 && !pieceInputData.detached)
                 {
                     localConnectorInfluence01 = 1; // Always attach the first point
                 }
@@ -355,8 +245,9 @@ public class TerrainPiece : MonoBehaviour
                 // No need for LOD2+ because they are far away enough to not be noticable and it can cause issue with the collision mesh (based on LOD2)
                 if (vxZ == 0 && subdivide == 2)
                     vxZSpline--;
-                float splineLocation = (index * nbQuadLength + vxZSpline) / (float)(spline.CurveCount * nbQuadLength);
-                Vector3 globalPos = ApplySpline(spline, splineLocation, localPos);
+                float splineLocation = (pieceIndex * nbQuadLength + vxZSpline) / (float)(generator.spline.CurveCount * nbQuadLength);
+                Vector3 globalPos = ApplySpline(generator.spline, splineLocation, localPos);
+                globalPos.y += Mathf.PerlinNoise(globalPos.x / 10.0f, globalPos.z / 10.0f) * 0.5f;
 
                 points.Add(transform.InverseTransformPoint(globalPos));
                 uv0.Add(new Vector2(normalizedX, normalizedZ));
@@ -401,23 +292,24 @@ public class TerrainPiece : MonoBehaviour
         outgoingConnectors[lod] = exitConnector;
     }
 
-    private void CreateBorder(Mesh inMesh, BorderInputData inputData, BezierSpline spline, TerrainPiece prevPiece, int index, int lod, bool leftSide)
+    private void CreateBorder(Mesh inMesh, TerrainPiece prevPiece, int lod, bool leftSide)
     {
         inMesh.Clear();
 
         List<Vector2> sidePos = leftSide ? outgoingConnectors[lod].leftSide : outgoingConnectors[lod].rightSide;
         List<Vector2> prevExitRow = null;
-		if (prevPiece)
+        if (prevPiece)
             prevExitRow = leftSide ? prevPiece.outgoingConnectors[lod].leftSideExitRow : prevPiece.outgoingConnectors[lod].rightSideExitRow;
         List<Vector3> points = new List<Vector3>();
         List<Vector2> uv0 = new List<Vector2>();
 
-        int nbQuadWidth = Math.Max(1, (int)(inputData.nbQuadWidth));
+        int nbQuadWidth = Math.Max(1, (int)(pieceInputData.nbQuadWidth));
         int nbVertLength = sidePos.Count;
         int nbQuadLength = nbVertLength - 1;
-        float borderHeight = inputData.height;
-        float borderWidth = inputData.width * (leftSide ? -1 : 1);
-        AnimationCurve curveNormalized = inputData.curveNormalized;
+        BorderInputData borderData = leftSide ? pieceInputData.leftBorder : pieceInputData.rightBorder;
+        float borderHeight = borderData.height;
+        float borderWidth = borderData.width * (leftSide ? -1 : 1);
+        AnimationCurve curveNormalized = borderData.curveNormalized;
 
         int nbVertWidth = nbQuadWidth + 1;
         for (int vxX = 0; vxX < nbVertWidth; vxX++)
@@ -448,9 +340,9 @@ public class TerrainPiece : MonoBehaviour
                 }
 
                 int vxZSpline = vxZ;
-                float splineLocation = (index * nbQuadLength + vxZSpline) / (float)(spline.CurveCount * nbQuadLength);
+                float splineLocation = (pieceIndex * nbQuadLength + vxZSpline) / (float)(generator.spline.CurveCount * nbQuadLength);
                 // sidePos is added there to avoid any interpolation with prevPiece
-                Vector3 globalPos = ApplySpline(spline, splineLocation, sidePos[vxZ] + localPos);
+                Vector3 globalPos = ApplySpline(generator.spline, splineLocation, sidePos[vxZ] + localPos);
 
                 points.Add(transform.InverseTransformPoint(globalPos));
                 uv0.Add(new Vector2(normalizedX, normalizedZ));
@@ -469,20 +361,63 @@ public class TerrainPiece : MonoBehaviour
         GenerateMesh(inMesh, points, uv0, nbQuadWidth, nbQuadLength, leftSide);
     }
 
-    private void PlaceTrees(Mesh onMesh, float density01, bool leftSide)
+    private void PlaceTrees(TerrainPiece prevPiece, float density01, bool leftSide)
     {
+        if (density01 <= 0f || !treePrefab)
+            return;
+
+        BorderInputData borderData = leftSide ? pieceInputData.leftBorder : pieceInputData.rightBorder;
+        float borderHeight = borderData.height;
+        float borderWidth = borderData.width;
+        AnimationCurve curveNormalized = borderData.curveNormalized;
+        List<Vector2> sidePos = leftSide ? outgoingConnectors[0].leftSide : outgoingConnectors[0].rightSide;
         TreeZone activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
 
+        BorderInputData prevData = null;
+        if (prevPiece) prevData = leftSide ? prevPiece.pieceInputData.leftBorder : prevPiece.pieceInputData.rightBorder;
         activeTreesOnThisSide.Clear();
+        System.Random random = new System.Random(this.GetHashCode());
 
+        Vector3 pointStart = generator.spline.GetPoint((pieceIndex) / (float)(generator.spline.CurveCount));
+        Vector3 pointEnd = generator.spline.GetPoint((pieceIndex + 1) / (float)(generator.spline.CurveCount));
 
-        if (density01 >= 0f && treePrefab)
+        // approx length, good enough for tree placement
+        float areaLength = Vector3.Distance(pointStart, pointEnd);
+        // trapeze area, we take the average of both width since we always have a connector influence of 1 for the borders
+        float areaWidth = prevData != null ? (prevData.width + borderWidth) / 2 : borderWidth;
+        float area = areaLength * areaWidth;
+
+        int treesToPlace = (int)(area / 10.0f * density01); // 1 tree every 10 m² seems like a good max density
+
+        for (int treeToPlaceIndex = 0; treeToPlaceIndex < treesToPlace; treeToPlaceIndex++)
         {
-            activeTreesOnThisSide.PlaceTrees(onMesh, this, density01, treePrefab, leftSide);
+            float normalizedX = Mathf.Lerp(0.05f, 0.98f, (float)random.NextDouble());
+            float normalizedZ = (float)random.NextDouble();
+
+            Vector2 localPos = new Vector2(
+                borderWidth * normalizedX * (leftSide ? -1 : 1),
+                curveNormalized.Evaluate(normalizedX) * borderHeight
+            );
+
+            if (prevData != null)
+            {
+                Vector2 prevPos = new Vector2(
+                    prevData.width * normalizedX * (leftSide ? -1 : 1),
+                    prevData.curveNormalized.Evaluate(normalizedX) * prevData.height
+                );
+
+                localPos = Vector2.Lerp(prevPos, localPos, normalizedZ);
+            }
+
+            float splineLocation = (pieceIndex + normalizedZ) / (float)(generator.spline.CurveCount);
+            // sidePos is added there to avoid any interpolation with prevPiece
+            Vector3 globalPos = ApplySpline(generator.spline, splineLocation, sidePos[(int)Mathf.Clamp(normalizedZ * sidePos.Count, 0, sidePos.Count)] + localPos);
+
+            Vector3 randomPoint = transform.InverseTransformPoint(globalPos);
+
+            activeTreesOnThisSide.PlaceSingleTree(treePrefab, this.transform, randomPoint);
         }
-
     }
-
 
     private Vector3 ApplySpline(BezierSpline spline, float splineLocation, Vector2 localPos)
     {
@@ -493,7 +428,7 @@ public class TerrainPiece : MonoBehaviour
         return splinePos + splineRight * localPos.x + splineUp * localPos.y;
     }
 
-    private void CreateBarrier(Mesh inMesh, BezierSpline spline, int index, bool leftSide)
+    private void CreateBarrier(Mesh inMesh, int index, bool leftSide)
     {
         inMesh.Clear();
 
@@ -514,8 +449,8 @@ public class TerrainPiece : MonoBehaviour
                 Vector2 localPos = sidePos[vxZ] + new Vector2(0, vxX * 2.0f);
 
                 int vxZSpline = vxZ;
-                float splineLocation = (index * nbQuadLength + vxZSpline) / (float)(spline.CurveCount * nbQuadLength);
-                Vector3 globalPos = ApplySpline(spline, splineLocation, localPos);
+                float splineLocation = (index * nbQuadLength + vxZSpline) / (float)(generator.spline.CurveCount * nbQuadLength);
+                Vector3 globalPos = ApplySpline(generator.spline, splineLocation, localPos);
 
                 points.Add(transform.InverseTransformPoint(globalPos));
                 uv0.Add(new Vector2(vxX, normalizedZ * 10.0f));

@@ -81,7 +81,7 @@ public class TerrainGenerator : MonoBehaviour
             pieces[i] = (TerrainPiece)Instantiate(piecePrefab, transform);
         pieces[i].gameObject.SetActive(true);
 
-        pieces[i].Build(i == 0 ? null : pieces[i - 1], terrainDefinition[i], spline, i);
+        pieces[i].Build(i, terrainDefinition[i], this, i == 0 ? null : pieces[i - 1]);
     }
     
     [ContextMenu("Rebuild")]
