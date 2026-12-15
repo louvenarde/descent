@@ -479,13 +479,15 @@ public class PlayerController : MonoBehaviour
 		SendPostureToAnimCharacter ();
 
 
-		FallIfFallAmountTooHigh ();
+		if (board.IsGrounded) {
+			FallIfFallAmountTooHigh ();
 
-		{
-			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude && board.IsGrounded) {
-				float stretch = smooth.magnitude - board.Velocity.magnitude;
-				float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
-				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
+			{
+				if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude && board.IsGrounded) {
+					float stretch = smooth.magnitude - board.Velocity.magnitude;
+					float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
+					FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
+				}
 			}
 		}
 

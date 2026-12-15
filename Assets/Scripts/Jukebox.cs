@@ -11,6 +11,9 @@ public class Jukebox : MonoBehaviour {
 	private AudioSource[] drumTracks = new AudioSource[4];
 
 	[SerializeField]
+	private AnimationCurve trackBlendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+
+	[SerializeField]
 	[Range(0f, 3f)]
 	private float mockBlend = 0f;
 
@@ -54,20 +57,25 @@ public class Jukebox : MonoBehaviour {
 			}
 		}
 
-		airTimeDelta += Time.unscaledDeltaTime * (controller.InCinematicAirTime ? 0.25f : -1f);
+		airTimeDelta += Time.unscaledDeltaTime * (controller.AirTime > 0f ? 0.25f : -1f);
 		airTimeDelta = Mathf.Clamp01 (airTimeDelta);
-		mixer.SetFloat("highPassFilter", Mathf.Lerp(10f,  1500f, airTimeDelta));
+		mixer.SetFloat("highPassFilter", Mathf.Lerp(10f,  1000f, airTimeDelta));
 
 	}
 
 	private void UpdateBlend(PlayerController controller)
 	{
-		float speedAmount01 = controller.GetStableSpeedAmount ();
-		blend = Mathf.Lerp (0f, 2f, speedAmount01);
 
-		if (controller.StoredBonusSpeedKph > 0f) {
-			blend = Mathf.Lerp (2f, 3f, (controller.StoredBonusSpeedKph / 30f));
-		} 
+		if (controller.IsFalling) {
+			blend = 0f;
+		} else {
+			float speedAmount01 = controller.GetStableSpeedAmount ();
+			blend = Mathf.Lerp (0f, 2f, trackBlendCurve.Evaluate (speedAmount01));
+
+			if (controller.StoredBonusSpeedKph > 0f) {
+				blend = Mathf.Lerp (2f, 3f, (controller.StoredBonusSpeedKph / 10f));
+			} 
+		}
 	}
 
 	private void UpdateVolume(PlayerController controller)

@@ -28,6 +28,7 @@ public class BoardController : MonoBehaviour
 		public bool ignoreMaxSpeedCap;
 		public bool disableSympatheticVelocity;
 		public bool levelPlayerWhenDescending;
+		public bool allowMaxSpeedOverrideByBuffer;
 	}
 
 	[SerializeField]
@@ -237,7 +238,7 @@ public class BoardController : MonoBehaviour
 
 	private void CapMaximumSpeed()
 	{
-		float maxSpeedMs = (profile.maxSpeedKmh + currentBodyEffect.additionalBufferedSpeedImpulse) / 3.6f;
+		float maxSpeedMs = (profile.maxSpeedKmh + (currentBodyEffect.additionalBufferedSpeedImpulse * (switches.allowMaxSpeedOverrideByBuffer ? 1f : 0f))) / 3.6f;
 		float bodyVelocity = boardBody.velocity.magnitude;
 		float overstep = bodyVelocity - maxSpeedMs;
 
@@ -276,7 +277,7 @@ public class BoardController : MonoBehaviour
 			boardBody.AddForce (
 				boardBody.transform.forward
 				* currentBodyEffect.additionalBufferedSpeedImpulse
-				, ForceMode.VelocityChange
+				, ForceMode.Acceleration
 			);
 		}
     }
@@ -343,6 +344,10 @@ public class BoardController : MonoBehaviour
 	{
 		float multiplier = 1f - currentBodyEffect.crossingDirections01;
 		multiplier *= Mathf.Clamp01 (noseDiveTendency);
+
+		// :thinking:
+		// Probably a bad idea
+		multiplier *= profile.sympatheticMultiplierWhenBoosting * Mathf.Clamp01(currentBodyEffect.additionalBufferedSpeedImpulse / 10f);
 
 		boardBody.AddTorque (
 			boardBody.transform.up

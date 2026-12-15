@@ -46,7 +46,7 @@ MonoBehaviour:
     strongVelocityDecreasePunishmentEffect: 300
   airtimeSpeedBuffering:
     speedGainKmhPerSecond: 10
-    speedGainSpinMultiplier: 1
-    speedGainTiltMultiplier: 1
-    speedGainBankMultiplier: 1
+    speedGainSpinMultiplier: 4
+    speedGainTiltMultiplier: 4
+    speedGainBankMultiplier: 4
     speedBoostLifespanSeconds: 1
