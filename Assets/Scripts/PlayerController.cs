@@ -389,8 +389,6 @@ public class PlayerController : MonoBehaviour
 
 	private readonly LegsPosture posture = new LegsPosture ();
 
-	private Vector3 lastFallVelocity;
-
 	private HumanoidPlacement placement;
 
 	private PlayerInput input;
@@ -403,6 +401,8 @@ public class PlayerController : MonoBehaviour
 	private float accumulatedBonusSpeedSpendRate;
 
 	private float airTimeSeconds;
+
+	private Quaternion? airTimeLastRotation = null;
 
 	private bool isDescending;
 
@@ -427,9 +427,10 @@ public class PlayerController : MonoBehaviour
 
 	void Board_OnHitFloor (Vector3 localPoint, Vector3 upVectorAtTime)
 	{
-		if (upVectorAtTime.y > 0.8f) {
+		if (upVectorAtTime.y > 0.7f && localPoint.y < board.LocalCollisionCenter.y) {
 			// Ok
 		} else {
+			Debug.Log(string.Format("Hit floor with up vector {0:F2} and local hitpoint {1:F2}", upVectorAtTime.y, localPoint.y));
 			FallIfFallAmountTooHigh (1f);
 		}
 	}
@@ -478,13 +479,15 @@ public class PlayerController : MonoBehaviour
 		SendPostureToAnimCharacter ();
 
 
-		FallIfFallAmountTooHigh ();
+		if (board.IsGrounded) {
+			FallIfFallAmountTooHigh ();
 
-		{
-			if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude && board.IsGrounded) {
-				float stretch = smooth.magnitude - board.Velocity.magnitude;
-				float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
-				FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
+			{
+				if (smooth != Vector3.zero && smooth.sqrMagnitude > board.Velocity.sqrMagnitude && board.IsGrounded) {
+					float stretch = smooth.magnitude - board.Velocity.magnitude;
+					float percentageOfMaxSpeedLost = Mathf.Clamp01 ((stretch * 3.6f) / RiderProfile.maxStableSpeedKph);
+					FallIfFallAmountTooHigh (percentageOfMaxSpeedLost);
+				}
 			}
 		}
 
@@ -591,16 +594,33 @@ public class PlayerController : MonoBehaviour
 	{
 		if (InCinematicAirTime) {
 
-			float yawMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.y / 180f);
-			float pitchMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.x / 180f);
-			float rollMultiplier = Mathf.Clamp01(board.AngularVelocityDegsPerSecond.z / 180f);
+			airTimeLastRotation = board.transform.rotation;
+			float multiplier = 1f;
 
-			yawMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainSpinMultiplier;
-			pitchMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainTiltMultiplier;
-			rollMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainBankMultiplier;
+			if (airTimeLastRotation.HasValue) {
+//				Vector3 stretch = airTimeLastRotation.Value.eulerAngles - board.transform.eulerAngles;
 
-			accumulatedBonusSpeedKph += Time.deltaTime * RiderProfile.airtimeSpeedBuffering.speedGainKmhPerSecond
-				* (1 + yawMultiplier + pitchMultiplier + rollMultiplier);
+				float angle = Quaternion.Angle (airTimeLastRotation.Value, board.transform.rotation);
+				Vector3 velocityDirection = GetSpeedDirection().normalized;
+				Vector3 rightHand = Quaternion.FromToRotation (Vector3.forward, Vector3.right) * velocityDirection;
+
+
+				float pitchMultiplier =  Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, rightHand)) / 180f);
+				float yawMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, Vector3.up)) / 180f);
+				float rollMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, velocityDirection)) / 180f);
+
+				yawMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainSpinMultiplier;
+				pitchMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainTiltMultiplier;
+				rollMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainBankMultiplier;
+
+				multiplier = 1f + yawMultiplier + pitchMultiplier + rollMultiplier;
+			}
+
+			accumulatedBonusSpeedKph += Time.deltaTime * RiderProfile.airtimeSpeedBuffering.speedGainKmhPerSecond * multiplier;
+
+		} else {
+
+			airTimeLastRotation = null;
 		}
 	}
 

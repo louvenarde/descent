@@ -22,7 +22,7 @@ public class SpeedometerUI : MonoBehaviour
 	private Color speedBoostColor = Color.cyan;
 
 	[SerializeField]
-	private Canvas canvas;
+	private CanvasGroup canvas;
 
 	[SerializeField]
 	private RectTransform speedometerContainer;
@@ -40,15 +40,15 @@ public class SpeedometerUI : MonoBehaviour
 	void Update ()
 	{
 		if (canvas) {
-			canvas.enabled = Game.i && Game.i.Level;
+			bool canvasEnabled = Game.i && Game.i.Level;
 
-			if (canvas.enabled) {
+			if (canvasEnabled) {
 				PlayerController player = Game.i.GetPlayer (0);
 
 				if (player != null) {
-					canvas.enabled &= !player.IsFalling;
+					canvasEnabled &= !player.IsFalling;
 
-					if (canvas.enabled) {
+					if (canvasEnabled) {
 						float speed = player.GetSpeedKPH ();
 						if (speedKphTextMesh) {
 							speedKphTextMesh.SetText (EMPTY_FMT, Mathf.FloorToInt (speed));
@@ -74,6 +74,8 @@ public class SpeedometerUI : MonoBehaviour
 					}
 				}
 			}
+
+			canvas.alpha = canvasEnabled ? 1f : 0f;
 		}
 	}
 }

@@ -2595,6 +2595,7 @@ MonoBehaviour:
     disableThrustBending: 0
     ignoreMaxSpeedCap: 0
     disableSympatheticVelocity: 0
+    levelPlayerWhenDescending: 0
   profile: {fileID: 11400000, guid: a21577d190e045b4c9232848274253e5, type: 2}
   boardColliders:
   - {fileID: 135000013610165558}
@@ -2608,6 +2609,7 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  mainWorldCollider: {fileID: 135000013610165558}
 --- !u!114 &114000010597390870
 MonoBehaviour:
   m_ObjectHideFlags: 1
