@@ -9,6 +9,8 @@
 		_FresnelBias ("Fresnel Bias", Float) = 0.0
 		_FresnelScale ("Fresnel Scale", Float) = 1.0
 		_FresnelPower ("Fresnel Power", Float) = 2.0
+
+		_TessellationEdgeLength ("Tessellation Edge Length", Float) = 20.0
 	}
 	SubShader
 	{
@@ -22,6 +24,13 @@
 			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment frag
+
+			#define TESSELATION_ENABLED 0
+			//#pragma vertex MyTessellationVertexProgram
+			//#pragma fragment frag
+			//#pragma hull MyHullProgram
+			//#pragma domain MyDomainProgram
+
 			// make fog work
 			#pragma multi_compile_fog
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
@@ -68,7 +77,7 @@
 			{
 				VertexOutput o;
 				o.wPos = mul(unity_ObjectToWorld, v.vertex);
-				o.uv.xy = TRANSFORM_TEX(v.uv, _SnowTex);
+				o.uv.xy = TRANSFORM_TEX(o.wPos.xz, _SnowTex);
 				o.wNorm.xyz = UnityObjectToWorldNormal(v.normal);
 				o.wNorm.w = saturate(abs(o.wNorm.y) * 10 - 7);
 
@@ -134,6 +143,85 @@
 				UNITY_APPLY_FOG(i.fogCoord, col);
                 return col;
 			}
+
+			#if TESSELATION_ENABLED
+			float _TessellationEdgeLength;
+			struct TessellationControlPoint {
+				float4 vertex : INTERNALTESSPOS;
+				float3 normal : NORMAL;
+				float2 uv : TEXCOORD0;
+			};
+			struct TessellationFactors {
+				float edge[3] : SV_TessFactor;
+				float inside : SV_InsideTessFactor;
+			};
+			TessellationControlPoint MyTessellationVertexProgram (VertexInput v) {
+				TessellationControlPoint p;
+				p.vertex = v.vertex;
+				p.normal = v.normal;
+				p.uv = v.uv;
+				return p;
+			}
+
+			float TessellationEdgeFactor (float3 p0, float3 p1) {
+				float edgeLength = distance(p0, p1);
+
+				float3 edgeCenter = (p0 + p1) * 0.5;
+				float viewDistance = distance(edgeCenter, _WorldSpaceCameraPos);
+
+				return edgeLength * _ScreenParams.y /
+					(_TessellationEdgeLength * viewDistance);
+			}
+
+			TessellationFactors MyPatchConstantFunction (
+				InputPatch<TessellationControlPoint, 3> patch
+			) {
+				float3 p0 = mul(unity_ObjectToWorld, patch[0].vertex).xyz;
+				float3 p1 = mul(unity_ObjectToWorld, patch[1].vertex).xyz;
+				float3 p2 = mul(unity_ObjectToWorld, patch[2].vertex).xyz;
+				TessellationFactors f;
+				f.edge[0] = TessellationEdgeFactor(p1, p2);
+				f.edge[1] = TessellationEdgeFactor(p2, p0);
+				f.edge[2] = TessellationEdgeFactor(p0, p1);
+				f.inside =
+					(TessellationEdgeFactor(p1, p2) +
+					TessellationEdgeFactor(p2, p0) +
+					TessellationEdgeFactor(p0, p1)) * (1 / 3.0);
+				return f;
+			}
+
+			[UNITY_domain("tri")]
+			[UNITY_outputcontrolpoints(3)]
+			[UNITY_outputtopology("triangle_cw")]
+			[UNITY_partitioning("fractional_odd")]
+			[UNITY_patchconstantfunc("MyPatchConstantFunction")]
+			TessellationControlPoint MyHullProgram (
+				InputPatch<TessellationControlPoint, 3> patch,
+				uint id : SV_OutputControlPointID
+			) {
+				return patch[id];
+			}
+
+			[UNITY_domain("tri")]
+			VertexOutput MyDomainProgram (
+				TessellationFactors factors,
+				OutputPatch<TessellationControlPoint, 3> patch,
+				float3 barycentricCoordinates : SV_DomainLocation
+			) {
+				VertexInput data;
+
+				#define MY_DOMAIN_PROGRAM_INTERPOLATE(fieldName) data.fieldName = \
+					patch[0].fieldName * barycentricCoordinates.x + \
+					patch[1].fieldName * barycentricCoordinates.y + \
+					patch[2].fieldName * barycentricCoordinates.z;
+
+				MY_DOMAIN_PROGRAM_INTERPOLATE(vertex)
+				MY_DOMAIN_PROGRAM_INTERPOLATE(normal)
+				MY_DOMAIN_PROGRAM_INTERPOLATE(uv)
+
+				return vert(data);
+			}
+			#endif
 			ENDCG
 		}
 	}

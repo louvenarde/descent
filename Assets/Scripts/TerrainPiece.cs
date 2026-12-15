@@ -365,6 +365,9 @@ public class TerrainPiece : MonoBehaviour
 
     private void PlaceTrees(TerrainPiece prevPiece, float density01, bool leftSide)
     {
+        TreeZone activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
+        activeTreesOnThisSide.Clear();
+
         if (density01 <= 0f || !treePrefab)
             return;
 
@@ -373,11 +376,9 @@ public class TerrainPiece : MonoBehaviour
         float borderWidth = borderData.width;
         AnimationCurve curveNormalized = borderData.curveNormalized;
         List<Vector2> sidePos = leftSide ? outgoingConnectors[0].leftSide : outgoingConnectors[0].rightSide;
-        TreeZone activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
 
         BorderInputData prevData = null;
         if (prevPiece) prevData = leftSide ? prevPiece.pieceInputData.leftBorder : prevPiece.pieceInputData.rightBorder;
-        activeTreesOnThisSide.Clear();
         System.Random random = new System.Random(this.GetHashCode());
 
         Vector3 pointStart = generator.spline.GetPoint((pieceIndex) / (float)(generator.spline.CurveCount));
