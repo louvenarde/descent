@@ -367004,7 +367004,7 @@ MonoBehaviour:
   debugMaterial: {fileID: 2100000, guid: 3b3d810cec15c4443a192726fa5efe2c, type: 2}
   cameraDistance: 3
   cameraHeight: 2
-  minFov: 60
+  minFov: 55
   maxFov: 100
   cameraComponent: {fileID: 886539750}
   speedLines: {fileID: 1156344454}

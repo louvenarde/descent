@@ -133,8 +133,9 @@ ModelImporter:
     7400000: metarig|Chilling
     7400002: metarig|Idle
     7400004: metarig|Riding_Test
-    7400006: Riding_Test
+    7400006: metarig|Riding_Test
     7400008: metarig|SnowAngel
+    7400010: Riding_Test.001
     9500000: //RootNode
     13700000: BoardPlaceholder
     13700002: Boot
@@ -154,7 +155,20 @@ ModelImporter:
     optimizeGameObjects: 0
     motionNodeName: metarig/root
     animationImportErrors: 
-    animationImportWarnings: "\nClip 'metarig|Chilling' has import animation warnings
+    animationImportWarnings: "\nDefault bone length found in this file is different
+      form the one found in the source avatar:\n\t'thigh.R' : position error = 153.342789
+      mm\n\nClip 'Idle' has import animation warnings that might lower retargeting
+      quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'thigh.R'
+      has translation animation that will be discarded.\n\nClip 'Riding_Test' has
+      import animation warnings that might lower retargeting quality:\nNote: Activate
+      translation DOF on avatar to improve retargeting quality.\n\t'thigh.R' has translation
+      animation that will be discarded.\n\nClip 'metarig|Chilling' has import animation
+      warnings that might lower retargeting quality:\nNote: Activate translation DOF
+      on avatar to improve retargeting quality.\n\t'thigh.R' has translation animation
+      that will be discarded.\n\nClip 'metarig|Falling_Loop' has import animation
+      warnings that might lower retargeting quality:\nNote: Activate translation DOF
+      on avatar to improve retargeting quality.\n\t'thigh.R' has translation animation
+      that will be discarded.\n\nClip 'metarig|Riding_Test' has import animation warnings
       that might lower retargeting quality:\nNote: Activate translation DOF on avatar
       to improve retargeting quality.\n\t'thigh.R' has translation animation that
       will be discarded.\n\nClip 'metarig|SnowAngel' has import animation warnings
