@@ -392,6 +392,7 @@ public class TerrainPiece : MonoBehaviour
             uv0.Add(new Vector2(1, 0));
             uv0.Add(new Vector2(0, 1));
             uv0.Add(new Vector2(1, 1));
+            nbQuad++;
 
             points.Add(randomPoint + new Vector3(0, 0, -treeWidth));
             points.Add(randomPoint + new Vector3(0, 0, treeWidth));
@@ -401,7 +402,6 @@ public class TerrainPiece : MonoBehaviour
             uv0.Add(new Vector2(1, 0));
             uv0.Add(new Vector2(0, 1));
             uv0.Add(new Vector2(1, 1));
-
             nbQuad++;
         }
 
