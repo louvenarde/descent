@@ -7,7 +7,7 @@ Material:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 0}
   m_Name: M_Barrier
-  m_Shader: {fileID: 4800000, guid: ccb4840475ee39a408dd9cad209e4637, type: 3}
+  m_Shader: {fileID: 4800000, guid: eecc0bf2a5abdd44eb693e8e4efcae74, type: 3}
   m_ShaderKeywords: _ALPHATEST_ON _EMISSION
   m_LightmapFlags: 1
   m_CustomRenderQueue: -1

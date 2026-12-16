@@ -29,42 +29,6 @@ public class TerrainPiece : MonoBehaviour
         public List<Vector2> rightSideExitRow;
     }
 
-#if UNITY_EDITOR
-    [System.Serializable]
-    public class TreeZone
-    {
-        [SerializeField]
-        private List<GameObject> activeTrees = new List<GameObject>();
-
-        public void Clear()
-        {
-            for (int i = 0; i < activeTrees.Count; i++)
-            {
-                if (activeTrees[i])
-                {
-                    DestroyImmediate(activeTrees[i].gameObject);
-                }
-            }
-
-            activeTrees.Clear();
-        }
-
-        public void PlaceSingleTree(GameObject prefab, Transform parent, Vector3 position)
-        {
-            // Place tree
-            GameObject tree = UnityEngine.Object.Instantiate(prefab, parent) as GameObject;
-            if (tree)
-            {
-                tree.transform.localPosition = position;
-                tree.transform.up = Vector3.up;
-                tree.gameObject.SetActive(true);
-
-                activeTrees.Add(tree);
-            }
-        }
-    }
-#endif
-
     [SerializeField]
     List<Mesh> lodMeshes;
 
@@ -80,16 +44,7 @@ public class TerrainPiece : MonoBehaviour
     [SerializeField]
     LODGroup rightBorderLODGroup;
 
-    [SerializeField]
-    private GameObject treePrefab;
-
 #if UNITY_EDITOR
-    [SerializeField]
-    private TreeZone activeTreesLeft = new TreeZone();
-
-    [SerializeField]
-    private TreeZone activeTreesRight = new TreeZone();
-
     [SerializeField]
     private TerrainGenerator generator;
 
@@ -153,8 +108,12 @@ public class TerrainPiece : MonoBehaviour
                     Mesh borderTest = new Mesh();
                     CreateBorder(borderTest, inputData.detached ? null : previousPiece, lod, isLeft[side]);
                     borderLods[lod].renderers[0].GetComponent<MeshFilter>().sharedMesh = borderTest;
+
+                    float subdivide = Mathf.Pow(2, lod);
+                    Mesh treesMesh = new Mesh();
+                    PlaceTrees(treesMesh, inputData.detached ? null : previousPiece, (borderInputData[side].treeDensity * inputData.treeDensity) / subdivide, isLeft[side]);
+                    borderLods[lod].renderers[1].GetComponent<MeshFilter>().sharedMesh = treesMesh;
                 }
-                PlaceTrees(inputData.detached ? null : previousPiece, borderInputData[side].treeDensity * inputData.treeDensity, isLeft[side]);
 
                 groups[side].RecalculateBounds();
 
@@ -363,14 +322,16 @@ public class TerrainPiece : MonoBehaviour
         GenerateMesh(inMesh, points, uv0, nbQuadWidth, nbQuadLength, leftSide);
     }
 
-    private void PlaceTrees(TerrainPiece prevPiece, float density01, bool leftSide)
+    private void PlaceTrees(Mesh inMesh, TerrainPiece prevPiece, float density01, bool leftSide)
     {
-        TreeZone activeTreesOnThisSide = leftSide ? activeTreesLeft : activeTreesRight;
-        activeTreesOnThisSide.Clear();
+        inMesh.Clear();
 
-        if (density01 <= 0f || !treePrefab)
+        if (density01 <= 0f)
             return;
 
+        List<Vector3> points = new List<Vector3>();
+        List<Vector2> uv0 = new List<Vector2>();
+        int nbQuad = 0;
         BorderInputData borderData = leftSide ? pieceInputData.leftBorder : pieceInputData.rightBorder;
         float borderHeight = borderData.height;
         float borderWidth = borderData.width;
@@ -392,6 +353,8 @@ public class TerrainPiece : MonoBehaviour
 
         int treesToPlace = (int)(area / 10.0f * density01); // 1 tree every 10 m² seems like a good max density
 
+        float treeWidth = 5.0f / 2.0f;
+        float treeHeight = 10;
         for (int treeToPlaceIndex = 0; treeToPlaceIndex < treesToPlace; treeToPlaceIndex++)
         {
             float normalizedX = Mathf.Lerp(0.05f, 0.98f, (float)random.NextDouble());
@@ -418,8 +381,31 @@ public class TerrainPiece : MonoBehaviour
 
             Vector3 randomPoint = transform.InverseTransformPoint(globalPos);
 
-            activeTreesOnThisSide.PlaceSingleTree(treePrefab, this.transform, randomPoint);
+            //activeTreesOnThisSide.PlaceSingleTree(treePrefab, this.transform, randomPoint);
+
+
+            points.Add(randomPoint + new Vector3(-treeWidth, 0, 0));
+            points.Add(randomPoint + new Vector3(treeWidth, 0, 0));
+            points.Add(randomPoint + new Vector3(-treeWidth, treeHeight, 0));
+            points.Add(randomPoint + new Vector3(treeWidth, treeHeight, 0));
+            uv0.Add(new Vector2(0, 0));
+            uv0.Add(new Vector2(1, 0));
+            uv0.Add(new Vector2(0, 1));
+            uv0.Add(new Vector2(1, 1));
+
+            points.Add(randomPoint + new Vector3(0, 0, -treeWidth));
+            points.Add(randomPoint + new Vector3(0, 0, treeWidth));
+            points.Add(randomPoint + new Vector3(0, treeHeight, -treeWidth));
+            points.Add(randomPoint + new Vector3(0, treeHeight, treeWidth));
+            uv0.Add(new Vector2(0, 0));
+            uv0.Add(new Vector2(1, 0));
+            uv0.Add(new Vector2(0, 1));
+            uv0.Add(new Vector2(1, 1));
+
+            nbQuad++;
         }
+
+        GenerateMeshQuad(inMesh, points, uv0, nbQuad, false);
     }
 
     private Vector3 ApplySpline(BezierSpline spline, float splineLocation, Vector2 localPos)
@@ -503,6 +489,27 @@ public class TerrainPiece : MonoBehaviour
         inMesh.RecalculateBounds();
     }
 
+    private void GenerateMeshQuad(Mesh inMesh, List<Vector3> points, List<Vector2> uv0, int nbQuad, bool flip)
+    {
+        inMesh.SetVertices(inVertices: points);
+        inMesh.SetUVs(0, uv0);
+
+        List<int> integerTris = new List<int>(nbQuad * 6);
+        for (int n = 0; n < nbQuad; n++)
+        {
+            integerTris.Add(n * 4);
+            integerTris.Add(n * 4 + 1);
+            integerTris.Add(n * 4 + 2);
+
+            integerTris.Add(n * 4 + 1);
+            integerTris.Add(n * 4 + 3);
+            integerTris.Add(n * 4 + 2);
+        }
+        inMesh.SetTriangles(integerTris, 0);
+
+        inMesh.RecalculateNormals();
+        inMesh.RecalculateBounds();
+    }
     void OnDestroy()
     {
         // I don't think it is necessary, the resource tracking should cover this but I don't know how well it works in editor so just in case:
