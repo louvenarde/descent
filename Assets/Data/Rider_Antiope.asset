@@ -45,7 +45,7 @@ MonoBehaviour:
     backwardAndStoppedPunish: 1
     strongVelocityDecreasePunishmentEffect: 300
   airtimeSpeedBuffering:
-    speedGainKmhPerSecond: 10
+    speedGainKmhPerSecond: 40
     speedGainSpinMultiplier: 4
     speedGainTiltMultiplier: 4
     speedGainBankMultiplier: 4

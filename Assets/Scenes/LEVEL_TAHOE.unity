@@ -367004,7 +367004,7 @@ MonoBehaviour:
   debugMaterial: {fileID: 2100000, guid: 3b3d810cec15c4443a192726fa5efe2c, type: 2}
   cameraDistance: 3
   cameraHeight: 2
-  minFov: 60
+  minFov: 55
   maxFov: 100
   cameraComponent: {fileID: 886539750}
   speedLines: {fileID: 1156344454}
@@ -397991,6 +397991,15 @@ Prefab:
         type: 2}
       propertyPath: m_SizeDelta.y
       value: 34.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1000013174548286, guid: 50a85d709c8bdf347bdecfc00366e729, type: 2}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 224000010836443360, guid: 50a85d709c8bdf347bdecfc00366e729,
+        type: 2}
+      propertyPath: m_SizeDelta.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 50a85d709c8bdf347bdecfc00366e729, type: 2}

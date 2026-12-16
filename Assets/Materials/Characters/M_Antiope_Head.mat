@@ -48,7 +48,7 @@ Material:
     - first:
         name: _MainTex
       second:
-        m_Texture: {fileID: 2800000, guid: 0930690ba588eb346aab5c28ba8d3759, type: 3}
+        m_Texture: {fileID: 2800000, guid: 0e231328ae99fd24fa4c59c12ea71a64, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - first:
