@@ -180,6 +180,11 @@ public class BoardController : MonoBehaviour
                     // Remove extra angular velocity from airtime figures
                     // boardBody.angularVelocity = new Vector3(0f, boardBody.angularVelocity.y, 0f);
 					boardBody.angularVelocity = Vector3.zero;
+
+					// Reset body rotation when landing
+					Quaternion targetRotation = Quaternion.Euler(0f, transform.rotation.eulerAngles.y, 0F);
+					transform.rotation = targetRotation;
+					boardBody.transform.localRotation = Quaternion.identity;
 				}
 			}
 
