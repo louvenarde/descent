@@ -20,18 +20,39 @@ public class BoardAnimation : MonoBehaviour
 	[SerializeField]
 	private SpriteRenderer boardTrailSpriteRenderer;
 
+	[SerializeField]
+	private TrailRenderer[] airTrails = new TrailRenderer[2];
+
 	[Range (0, 1)]
 	[SerializeField]
 	private float snowFxDriftAmountThreshold = 0.25f;
+
+	private float trailAlpha = 0f;
+
+	private Material trailDynamicMaterial;
 
 	bool wasGrounded = false;
 
 	// Use this for initialization
 	void Start ()
 	{
-	
+		if (airTrails.Length > 0) {
+			trailDynamicMaterial = Object.Instantiate(airTrails [0].sharedMaterial) as Material;
+		}
+
+		for (int i = 0; i < airTrails.Length; i++) {
+			if (airTrails [i]) {
+				airTrails [i].Clear ();
+				airTrails [i].sharedMaterial = trailDynamicMaterial;
+			}
+		}
+
 	}
-	
+
+	void OnDestroy(){
+		Destroy (trailDynamicMaterial);
+	}
+
 	// Update is called once per frame
 	void Update ()
 	{
@@ -43,10 +64,35 @@ public class BoardAnimation : MonoBehaviour
 		UpdateTrail ();
 		UpdateSnowDriftFX ();
 		UpdateSnowImpactFX ();
+		UpdateAirTrails ();
 
 		wasGrounded = controller.IsGrounded;
 	}
 
+
+	private void UpdateAirTrails()
+	{
+		if (controller.IsGrounded) {
+			for (int i = 0; i < airTrails.Length; i++) {
+				if (airTrails [i]) {
+					airTrails [i].Clear ();
+				}
+			}
+
+			trailAlpha = 0f;
+		} else {
+			if (trailDynamicMaterial) {
+				trailAlpha += Time.deltaTime;
+				trailAlpha = Mathf.Clamp01 (trailAlpha);
+
+				Color color = Color.Lerp (new Color (1f, 1f, 1f, 0f), Color.white, trailAlpha);
+				trailDynamicMaterial.SetColor ("_EmissionColor", color);
+				trailDynamicMaterial.SetColor ("_BaseColor", color);
+				trailDynamicMaterial.SetColor ("_TintColor", color);
+				trailDynamicMaterial.SetColor ("_Tint", color);
+			}
+		}
+	}
 
 	private void UpdateSnowImpactFX ()
 	{
