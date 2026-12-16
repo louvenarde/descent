@@ -184,7 +184,7 @@ public class BoardController : MonoBehaviour
 					// Reset body rotation when landing
 					Quaternion targetRotation = Quaternion.Euler(0f, transform.rotation.eulerAngles.y, 0F);
 					transform.rotation = targetRotation;
-					boardBody.transform.localRotation = Quaternion.identity;
+					boardElementsParent.localRotation = Quaternion.identity;
 				}
 			}
 
