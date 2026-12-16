@@ -51,10 +51,12 @@ public class DebugPlayerInfoUI : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI playerProfileDebugText;
 
+	public bool ShouldShow { get; set; }
+
     void FixedUpdate()
     {
         PlayerController controller = FindObjectOfType<PlayerController>();
-        canvas.enabled = controller;
+		canvas.enabled = controller && ShouldShow;
 
         if (controller && canvas.enabled)
         {

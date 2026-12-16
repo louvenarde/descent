@@ -136,6 +136,8 @@ ModelImporter:
     7400006: metarig|Riding_Test
     7400008: metarig|SnowAngel
     7400010: Riding_Test.001
+    7400012: metarig|Riding
+    7400014: metarig|Falling_Loop
     9500000: //RootNode
     13700000: BoardPlaceholder
     13700002: Boot
@@ -156,21 +158,25 @@ ModelImporter:
     motionNodeName: metarig/root
     animationImportErrors: 
     animationImportWarnings: "\nDefault bone length found in this file is different
-      form the one found in the source avatar:\n\t'thigh.R' : position error = 153.342789
+      form the one found in the source avatar:\n\t'thigh.R' : position error = 142.018387
       mm\n\nClip 'Idle' has import animation warnings that might lower retargeting
       quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'thigh.R'
-      has translation animation that will be discarded.\n\nClip 'Riding_Test' has
+      has translation animation that will be discarded.\n\nClip 'Falling_Loop' has
       import animation warnings that might lower retargeting quality:\nNote: Activate
-      translation DOF on avatar to improve retargeting quality.\n\t'thigh.R' has translation
-      animation that will be discarded.\n\nClip 'metarig|Chilling' has import animation
-      warnings that might lower retargeting quality:\nNote: Activate translation DOF
-      on avatar to improve retargeting quality.\n\t'thigh.R' has translation animation
-      that will be discarded.\n\nClip 'metarig|Falling_Loop' has import animation
-      warnings that might lower retargeting quality:\nNote: Activate translation DOF
-      on avatar to improve retargeting quality.\n\t'thigh.R' has translation animation
-      that will be discarded.\n\nClip 'metarig|Riding_Test' has import animation warnings
-      that might lower retargeting quality:\nNote: Activate translation DOF on avatar
-      to improve retargeting quality.\n\t'thigh.R' has translation animation that
+      translation DOF on avatar to improve retargeting quality.\n\t'spine.003' is
+      inbetween humanoid transforms and has rotation animation that will be discarded.\n\t'spine.005'
+      is inbetween humanoid transforms and has rotation animation that will be discarded.\n\t'shoulder.L'
+      has translation animation that will be discarded.\n\t'shoulder.R' has translation
+      animation that will be discarded.\n\t'thigh.R' has translation animation that
+      will be discarded.\n\nClip 'Riding' has import animation warnings that might
+      lower retargeting quality:\nNote: Activate translation DOF on avatar to improve
+      retargeting quality.\n\t'thigh.R' has translation animation that will be discarded.\n\nClip
+      'metarig|Falling_Loop' has import animation warnings that might lower retargeting
+      quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'spine.003'
+      is inbetween humanoid transforms and has rotation animation that will be discarded.\n\t'spine.005'
+      is inbetween humanoid transforms and has rotation animation that will be discarded.\n\t'shoulder.L'
+      has translation animation that will be discarded.\n\t'shoulder.R' has translation
+      animation that will be discarded.\n\t'thigh.R' has translation animation that
       will be discarded.\n\nClip 'metarig|SnowAngel' has import animation warnings
       that might lower retargeting quality:\nNote: Activate translation DOF on avatar
       to improve retargeting quality.\n\t'thigh.R' has translation animation that
@@ -331,8 +337,8 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: metarig|Riding_Test
-      takeName: metarig|Riding_Test
+      name: metarig|Riding
+      takeName: metarig|Riding
       firstFrame: 0
       lastFrame: 90
       wrapMode: 0
@@ -742,6 +748,130 @@ ModelImporter:
       - path: Pants
         weight: 0
       - path: TestPawn
+        weight: 0
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: metarig|Falling_Loop
+      takeName: metarig|Falling_Loop
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: Boot
+        weight: 0
+      - path: Coat
+        weight: 0
+      - path: Cube
+        weight: 0
+      - path: Hand
+        weight: 0
+      - path: metarig
+        weight: 1
+      - path: metarig/root
+        weight: 1
+      - path: metarig/root/spine
+        weight: 1
+      - path: metarig/root/spine/pelvis.L
+        weight: 0
+      - path: metarig/root/spine/pelvis.L/pelvis.L_end
+        weight: 0
+      - path: metarig/root/spine/pelvis.R
+        weight: 0
+      - path: metarig/root/spine/pelvis.R/pelvis.R_end
+        weight: 0
+      - path: metarig/root/spine/spine.001
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/breast.L
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/breast.L/breast.L_end
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/breast.R
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/breast.R/breast.R_end
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.L
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.L/upper_arm.L
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.L/upper_arm.L/forearm.L
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.L/upper_arm.L/forearm.L/hand.L
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.L/upper_arm.L/forearm.L/hand.L/hand.L_end
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.R
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.R/upper_arm.R
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.R/upper_arm.R/forearm.R
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.R/upper_arm.R/forearm.R/hand.R
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/shoulder.R/upper_arm.R/forearm.R/hand.R/hand.R_end
+        weight: 0
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/spine.004
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/spine.004/spine.005
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/spine.004/spine.005/spine.006
+        weight: 1
+      - path: metarig/root/spine/spine.001/spine.002/spine.003/spine.004/spine.005/spine.006/spine.006_end
+        weight: 0
+      - path: metarig/root/spine/thigh.L
+        weight: 1
+      - path: metarig/root/spine/thigh.L/shin.L
+        weight: 1
+      - path: metarig/root/spine/thigh.L/shin.L/foot.L
+        weight: 1
+      - path: metarig/root/spine/thigh.L/shin.L/foot.L/heel.02.L
+        weight: 0
+      - path: metarig/root/spine/thigh.L/shin.L/foot.L/heel.02.L/heel.02.L_end
+        weight: 0
+      - path: metarig/root/spine/thigh.L/shin.L/foot.L/toe.L
+        weight: 1
+      - path: metarig/root/spine/thigh.L/shin.L/foot.L/toe.L/toe.L_end
+        weight: 0
+      - path: metarig/root/spine/thigh.R
+        weight: 1
+      - path: metarig/root/spine/thigh.R/shin.R
+        weight: 1
+      - path: metarig/root/spine/thigh.R/shin.R/foot.R
+        weight: 1
+      - path: metarig/root/spine/thigh.R/shin.R/foot.R/heel.02.R
+        weight: 0
+      - path: metarig/root/spine/thigh.R/shin.R/foot.R/heel.02.R/heel.02.R_end
+        weight: 0
+      - path: metarig/root/spine/thigh.R/shin.R/foot.R/toe.R
+        weight: 1
+      - path: metarig/root/spine/thigh.R/shin.R/foot.R/toe.R/toe.R_end
+        weight: 0
+      - path: Pants
         weight: 0
       maskType: 0
       maskSource: {instanceID: 0}

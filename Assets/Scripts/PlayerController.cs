@@ -826,6 +826,13 @@ public class PlayerController : MonoBehaviour
 			if (input.IsPressingStart ()) {
 				Game.i.RestartLevel ();
 			}
+
+			if (input.IsPressingSelect ()) {
+				DebugPlayerInfoUI debugUI = FindObjectOfType<DebugPlayerInfoUI> ();
+				if (debugUI) {
+					debugUI.ShouldShow = !debugUI.ShouldShow;
+				}
+			}
 		}
 	}
 
