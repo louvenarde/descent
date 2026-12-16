@@ -110,7 +110,7 @@ SubShader {
 		struct VertexOutput
 		{
 			V2F_SHADOW_CASTER;
-			float2 uv : TEXCOORD0;
+			float2 uv : TEXCOORD1;
 		};
 		
 		VertexOutput vert (VertexInput v) {
