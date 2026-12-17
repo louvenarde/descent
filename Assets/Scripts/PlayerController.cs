@@ -573,7 +573,7 @@ public class PlayerController : MonoBehaviour
 			Vector3 fallVelocity = board.Velocity;
 
 			if (playerAnimation) {
-				playerAnimation.SetPosture (posture, placement, board.transform);
+				playerAnimation.SetPosture (posture, placement, board.transform, fallVelocity);
 				playerAnimation.SetFallen (IsFalling, fallVelocity);
 			}
 		}
@@ -638,7 +638,7 @@ public class PlayerController : MonoBehaviour
 	private void SendPostureToAnimCharacter ()
 	{
 		if (playerAnimation) {
-			playerAnimation.SetPosture (posture, placement, board.transform);
+			playerAnimation.SetPosture (posture, placement, board.transform, smoothVelocity);
 		}
 	}
 

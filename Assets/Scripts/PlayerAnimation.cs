@@ -178,15 +178,18 @@ public class PlayerAnimation : MonoBehaviour
 
     private PlayerController.HumanoidPlacement placement;
 
+	private Vector3 playerVelocity;
+
     private Transform board;
 
     private bool isFallen;
 
-    public void SetPosture(PlayerController.LegsPosture posture, PlayerController.HumanoidPlacement placement, Transform board)
+	public void SetPosture(PlayerController.LegsPosture posture, PlayerController.HumanoidPlacement placement, Transform board, Vector3 playerVelocity)
     {
         this.posture = posture;
         this.placement = placement;
         this.board = board;
+		this.playerVelocity = playerVelocity;
     }
 
 	public void SetFallen(bool isFalling, Vector3 fallImpulse=default(Vector3))
@@ -294,6 +297,15 @@ public class PlayerAnimation : MonoBehaviour
 
         return Vector3.zero;
     }
+
+	void Update()
+	{
+		if (animator && board)
+		{
+			bool isFallingMiserably = board.up.y < 0f && this.playerVelocity.y < 0f;
+			animator.SetBool ("IsFalling", isFallingMiserably);
+		}
+	}
 
     void LateUpdate()
     {

@@ -435,6 +435,7 @@ public class BoardController : MonoBehaviour
 	{
 		if (OnHitFloor != null)
 		{
+			Debug.Log (string.Format ("Collision with {0} at {1}", other.collider, other.contacts [0].point));
 			OnHitFloor.Invoke (transform.InverseTransformPoint(other.contacts [0].point), transform.up);
 		}
 	}
