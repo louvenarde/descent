@@ -15555,7 +15555,7 @@ Prefab:
     - target: {fileID: 224000010836443360, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 126
       objectReference: {fileID: 0}
     - target: {fileID: 114000013270212452, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
@@ -15610,7 +15610,7 @@ Prefab:
     - target: {fileID: 224000013490107384, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 34.25
       objectReference: {fileID: 0}
     - target: {fileID: 114000013270212452, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
@@ -15625,7 +15625,7 @@ Prefab:
     - target: {fileID: 224000013893251740, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 34.25
       objectReference: {fileID: 0}
     - target: {fileID: 224000014039516216, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
@@ -15695,7 +15695,7 @@ Prefab:
     - target: {fileID: 224000011945195154, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 34.25
       objectReference: {fileID: 0}
     - target: {fileID: 224000010696887342, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
@@ -15705,7 +15705,7 @@ Prefab:
     - target: {fileID: 224000010696887342, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 34.25
       objectReference: {fileID: 0}
     - target: {fileID: 224000012573776016, guid: 50a85d709c8bdf347bdecfc00366e729,
         type: 2}
