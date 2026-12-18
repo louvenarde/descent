@@ -348,21 +348,31 @@ public class BoardController : MonoBehaviour
     private void AddSympatheticAngularVelocity()
 	{
 		float multiplier = 1f - currentBodyEffect.crossingDirections01;
-		multiplier *= Mathf.Clamp01 (noseDiveTendency);
+
+		// Not a good idea to delete correction when the nose is up
+		// because that cancels it on the edges of the track
+//		multiplier *= Mathf.Clamp01 (noseDiveTendency);
+
+		float controlInfluenceFromVelocity = ControlFromVelocity01 * 0.5f + 0.5F;
 
 		// :thinking:
 		// Probably a bad idea
-		multiplier *= profile.sympatheticMultiplierWhenBoosting * Mathf.Clamp01(currentBodyEffect.additionalBufferedSpeedImpulse / 10f);
+		multiplier += profile.sympatheticMultiplierWhenBoosting * Mathf.Clamp01(currentBodyEffect.additionalBufferedSpeedImpulse / 10f);
 
 		boardBody.AddTorque (
 			boardBody.transform.up
-			* smoothVelocityAngle.Get ()
+			* velocityAngle // Better than smoothvelocity because AddTorque is already kind of a smooth thing
 			* profile.sympatheticCorrectionForce
-//                * ControlFromVelocity01
+			* controlInfluenceFromVelocity
 			* multiplier
 			* Time.deltaTime,
 			ForceMode.Acceleration
 		);
+
+#if DEBUG
+		Debug.DrawRay(boardBody.transform.position, Quaternion.Euler(Vector3.up * smoothVelocityAngle) * boardBody.transform.forward * multiplier * 10f, Color.red);
+		Debug.DrawRay(boardBody.transform.position, Quaternion.Euler(Vector3.up * velocityAngle) * boardBody.transform.forward * multiplier * 10f, Color.yellow);
+#endif
     }
 
     private void RefreshMaths()

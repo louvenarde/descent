@@ -164,14 +164,23 @@ public class Level : MonoBehaviour {
 			if (OnStartGateTriggered != null) {
 				OnStartGateTriggered.Invoke (gate, player);
 			}
+
+			SoundEffects.Play ("sfx_chrono_start");
+
 		} else if (gate == endGate) {
 			if (OnEndGateTriggered != null) {
 				OnEndGateTriggered.Invoke (gate, player);
 			}
+
+			SoundEffects.Play ("sfx_chrono_stop");
+
 		} else if (gate.GateType == Gate.EGateType.Split){
 			if (OnSplitGateTriggered != null) {
 				OnSplitGateTriggered.Invoke (gate, player);
 			}
+
+			SoundEffects.Play ("sfx_chrono_start");
+
 		}
 	}
 

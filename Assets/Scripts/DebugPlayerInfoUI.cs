@@ -48,10 +48,20 @@ public class DebugPlayerInfoUI : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI boardDebugText;
 
-    [SerializeField]
-    private TextMeshProUGUI playerProfileDebugText;
+	[SerializeField]
+	private Performance performance;
 
 	public bool ShouldShow { get; set; }
+
+	void Awake()
+	{
+		ShouldShow = true;
+	}
+
+	void Update()
+	{
+		performance.ShouldShow = ShouldShow;
+	}
 
     void FixedUpdate()
     {
@@ -95,7 +105,6 @@ public class DebugPlayerInfoUI : MonoBehaviour
                 Vector2.Scale(controller.GetBackFootDelayedInput(), backStickDelayed.rectTransform.sizeDelta) * 0.5f;
 
             boardDebugText.text = controller.GetBoardDump() + "\n" + controller.HumanoidProfile.name + "\n" + controller.RiderProfile.name;
-            playerProfileDebugText.text = controller.GetInputDump() ;
         }
     }
 

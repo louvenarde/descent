@@ -11,7 +11,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a42363adbe0ae042a1a28f1ad7608cb, type: 3}
   m_Name: Board_Antiope
   m_EditorClassIdentifier: 
-  sympatheticCorrectionForce: 10
+  sympatheticCorrectionForce: 0
   maxEdgeFriction: 0.5
   maxSpeedKmh: 150
   minimumControlVelocityKmh: 10
@@ -20,5 +20,5 @@ MonoBehaviour:
   gripRecoveryTimeSeconds: 3
   turnDrag: 1
   crossedTurnDrag: 10
-  crossedBrakeDrag: 0.2
+  crossedBrakeDrag: 0.5
   sympatheticMultiplierWhenBoosting: 1

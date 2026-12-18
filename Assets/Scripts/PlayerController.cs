@@ -439,6 +439,10 @@ public class PlayerController : MonoBehaviour
 
 	private void FixedUpdate()
 	{
+		if (Game.i.IsLoading) {
+			return;
+		}
+
 		if (board.IsGrounded) {
 			if (!wasGrounded) {
 				accumulatedBonusSpeedSpendRate = accumulatedBonusSpeedKph / RiderProfile.airtimeSpeedBuffering.speedBoostLifespanSeconds;
@@ -448,6 +452,8 @@ public class PlayerController : MonoBehaviour
 		} else {
 			AccumulateAirTimeSpeed ();
 		}
+
+		wasGrounded = board.IsGrounded;
 	}
 
 	private void Update ()
@@ -504,8 +510,6 @@ public class PlayerController : MonoBehaviour
 				this.enabled = false; // Cut update
 			}
 		}
-
-		wasGrounded = board.IsGrounded;
 	}
 
 	public void AddInitialImpulse()
@@ -629,6 +633,7 @@ public class PlayerController : MonoBehaviour
 			}
 
 			accumulatedBonusSpeedKph += Time.deltaTime * RiderProfile.airtimeSpeedBuffering.speedGainKmhPerSecond * multiplier;
+			accumulatedBonusSpeedKph = Mathf.Min (accumulatedBonusSpeedKph, 999);
 			airTimeLastRotation = board.transform.rotation;
 
 		} else {

@@ -59,7 +59,7 @@ public class CameraEffects : MonoBehaviour {
 
 	void OnEnable()
 	{
-		saturation.enabled = true;
+		saturation.enabled = !Performance.DisableSaturation;
 		Update ();
 	}
 
@@ -74,9 +74,9 @@ public class CameraEffects : MonoBehaviour {
 
 		if (ctrl) {
 			UpdateSaturation (ctrl);
-			tiltShift.enabled = true;
-			depthOfField.enabled = true;
-			vignetteChroma.enabled = true;
+			tiltShift.enabled = !Performance.DisableTiltShift;
+			depthOfField.enabled = !Performance.DisableDOF;
+			vignetteChroma.enabled = !Performance.DisabeVignetteChroma;
 
 			UpdateDof (ctrl);
 			tiltShift.maxBlurSize = Mathf.Lerp (tiltShiftRange.x, tiltShiftRange.y, ctrl.GetStableSpeedAmount ());

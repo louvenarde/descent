@@ -21,6 +21,7 @@ public class Game : MonoBehaviour
 
 	[SerializeField]
 	private PlayerController playerPrefab;
+
     [SerializeField]
     private GameObject snowCamPrefab;
 
