@@ -28,6 +28,9 @@ public class BoardProfile : ScriptableObject
 	[Range(0.5f, 50f)]
 	public float crossedTurnDrag = 10f;
 
+	[Range(0f, 5f)]
+	public float crossedBrakeDrag = 0.5f;
+
 	[Range(1f, 100f)]
 	public float sympatheticMultiplierWhenBoosting = 20f;
 }

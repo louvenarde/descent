@@ -19,14 +19,14 @@ public class RiderProfile : ScriptableObject
 		[Range(0f, 40f)]
 		public float speedGainKmhPerSecond = 10;
 
-		[Range(1f, 4f)]
-		public float speedGainSpinMultiplier = 1f;
+		[Range(1f, 40f)]
+		public float speedGainSpinMultiplier = 10f;
 
-		[Range(1f, 4f)]
-		public float speedGainTiltMultiplier = 1f;
+		[Range(1f, 40f)]
+		public float speedGainTiltMultiplier = 10f;
 
-		[Range(1f, 4f)]
-		public float speedGainBankMultiplier = 1f;
+		[Range(1f, 40f)]
+		public float speedGainBankMultiplier = 10f;
 
 		public float speedBoostLifespanSeconds = 1f;
 	}

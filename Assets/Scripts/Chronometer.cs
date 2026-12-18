@@ -53,7 +53,7 @@ public class Chronometer : MonoBehaviour
 
 	private void Update()
 	{
-		if (Game.i.GetPlayer (0).IsFalling) {
+		if (Game.i.GetPlayer (0).HasFallen) {
 			chronometerIsAvailable = false;
 		}
 

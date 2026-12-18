@@ -379,7 +379,16 @@ public class BoardController : MonoBehaviour
 
 	private void RefreshRigidBodyDrag()
 	{
-		boardBody.angularDrag = Mathf.Lerp (profile.turnDrag, profile.crossedTurnDrag, currentBodyEffect.crossingDirections01);
+		if (IsGrounded)
+		{
+			boardBody.angularDrag = Mathf.Lerp (profile.turnDrag, profile.crossedTurnDrag, currentBodyEffect.crossingDirections01);
+			boardBody.drag =  Mathf.Lerp (0f, profile.crossedBrakeDrag, currentBodyEffect.crossingDirections01);
+		}
+		else
+		{
+			boardBody.angularDrag = profile.turnDrag;
+			boardBody.drag = 0;
+		}
 	}
 
     private void RefreshPhysicalMaterial()

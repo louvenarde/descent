@@ -20,4 +20,5 @@ MonoBehaviour:
   gripRecoveryTimeSeconds: 3
   turnDrag: 1
   crossedTurnDrag: 10
+  crossedBrakeDrag: 0.2
   sympatheticMultiplierWhenBoosting: 1

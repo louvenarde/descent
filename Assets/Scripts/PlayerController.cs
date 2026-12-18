@@ -354,7 +354,7 @@ public class PlayerController : MonoBehaviour
 
 	public bool IsGoofy { get { return goofy; } }
 
-	public bool IsFalling { get { return isFalling; } }
+	public bool HasFallen { get { return hasFallen; } }
 
 	public bool InCinematicAirTime { get { return AirTime >= cinematicAirTimeMinDuration; } }
 
@@ -406,7 +406,9 @@ public class PlayerController : MonoBehaviour
 
 	private bool isDescending;
 
-	private bool isFalling;
+	private bool hasFallen;
+
+	private float fallenAtTime;
 
 	private bool wasGrounded;
 
@@ -435,6 +437,19 @@ public class PlayerController : MonoBehaviour
 		}
 	}
 
+	private void FixedUpdate()
+	{
+		if (board.IsGrounded) {
+			if (!wasGrounded) {
+				accumulatedBonusSpeedSpendRate = accumulatedBonusSpeedKph / RiderProfile.airtimeSpeedBuffering.speedBoostLifespanSeconds;
+			}
+
+			SpendBufferedSpeed ();
+		} else {
+			AccumulateAirTimeSpeed ();
+		}
+	}
+
 	private void Update ()
 	{
 		input.Refresh ();
@@ -454,16 +469,6 @@ public class PlayerController : MonoBehaviour
 		);
 
 		RefreshAirTime ();
-
-		if (board.IsGrounded) {
-			if (!wasGrounded) {
-				accumulatedBonusSpeedSpendRate = accumulatedBonusSpeedKph / RiderProfile.airtimeSpeedBuffering.speedBoostLifespanSeconds;
-			}
-
-			SpendBufferedSpeed ();
-		} else {
-			AccumulateAirTimeSpeed ();
-		}
 
 		smoothSpeedKPH.Add (GetSpeedKPH ());
 		smoothStableSpeedAmount.Add (GetStableSpeedAmount ());
@@ -492,6 +497,13 @@ public class PlayerController : MonoBehaviour
 		}
 
 		HandleMetaInput ();
+
+		if (HasFallen) {
+			if (Time.unscaledTime - fallenAtTime > 2f) {
+				Game.i.RestartLevel(gentleFade: true);
+				this.enabled = false; // Cut update
+			}
+		}
 
 		wasGrounded = board.IsGrounded;
 	}
@@ -566,7 +578,8 @@ public class PlayerController : MonoBehaviour
 
 	private void Fall ()
 	{
-		isFalling = true;
+		fallenAtTime = Time.unscaledTime;
+		hasFallen = true;
 		playerAnimation.transform.parent = null; // Otherwise it would be the Board's body
 
 		if (board) {
@@ -574,7 +587,7 @@ public class PlayerController : MonoBehaviour
 
 			if (playerAnimation) {
 				playerAnimation.SetPosture (posture, placement, board.transform, fallVelocity);
-				playerAnimation.SetFallen (IsFalling, fallVelocity);
+				playerAnimation.SetFallen (HasFallen, fallVelocity);
 			}
 		}
 	}
@@ -594,20 +607,19 @@ public class PlayerController : MonoBehaviour
 	{
 		if (InCinematicAirTime) {
 
-			airTimeLastRotation = board.transform.rotation;
 			float multiplier = 1f;
 
 			if (airTimeLastRotation.HasValue) {
 //				Vector3 stretch = airTimeLastRotation.Value.eulerAngles - board.transform.eulerAngles;
 
-				float angle = Quaternion.Angle (airTimeLastRotation.Value, board.transform.rotation);
+				float angle = Quaternion.Angle (airTimeLastRotation.Value, board.transform.rotation) / Time.deltaTime;
 				Vector3 velocityDirection = GetSpeedDirection().normalized;
 				Vector3 rightHand = Quaternion.FromToRotation (Vector3.forward, Vector3.right) * velocityDirection;
 
 
-				float pitchMultiplier =  Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, rightHand)) / 180f);
-				float yawMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, Vector3.up)) / 180f);
-				float rollMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, velocityDirection)) / 180f);
+				float pitchMultiplier =  Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, rightHand) / 180f));
+				float yawMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, Vector3.up) / 180f));
+				float rollMultiplier = Mathf.Clamp01 (Mathf.Abs(MathsToolkit.SignedAngle (airTimeLastRotation.Value.eulerAngles, board.transform.eulerAngles, velocityDirection) / 180f));
 
 				yawMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainSpinMultiplier;
 				pitchMultiplier *= RiderProfile.airtimeSpeedBuffering.speedGainTiltMultiplier;
@@ -617,6 +629,7 @@ public class PlayerController : MonoBehaviour
 			}
 
 			accumulatedBonusSpeedKph += Time.deltaTime * RiderProfile.airtimeSpeedBuffering.speedGainKmhPerSecond * multiplier;
+			airTimeLastRotation = board.transform.rotation;
 
 		} else {
 
@@ -676,8 +689,6 @@ public class PlayerController : MonoBehaviour
 			if (board.IsGrounded) {
 				// No torque multiplier in the air because we use cross direction for something else
 				bodyEffect.torque *= Mathf.Lerp (1f, RiderProfile.crossTorqueMultiplier, bodyEffect.crossingDirections01);
-			} else {
-				bodyEffect.torque *= RiderProfile.crossTorqueMultiplier;
 			}
 		}
 
@@ -698,7 +709,7 @@ public class PlayerController : MonoBehaviour
 			bodyEffect.additionalBufferedSpeedImpulse = accumulatedBonusSpeedKph / 3.6f;
 		}
 
-		bodyEffect.isFallen = IsFalling;
+		bodyEffect.isFallen = HasFallen;
 
 		board.SetBodyEffect (bodyEffect);
 	}
@@ -744,7 +755,7 @@ public class PlayerController : MonoBehaviour
 
 	private void FallIfFallAmountTooHigh (float impactEffectMultiplier = 0f)
 	{
-		if (!isFalling) {
+		if (!hasFallen) {
 			float fallAmount = GetFallAmount (impactEffectMultiplier);
 
 			#if DEBUG
@@ -754,7 +765,7 @@ public class PlayerController : MonoBehaviour
 			#endif
 
 			if (fallAmount >= FALL_AMOUNT) {
-				if (!isFalling) {
+				if (!hasFallen) {
 					Debug.Log (string.Format ("Fall amount: {0} > {1}", fallAmount, FALL_AMOUNT));
 				}
 

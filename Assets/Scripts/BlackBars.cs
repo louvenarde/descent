@@ -36,7 +36,7 @@ public class BlackBars : MonoBehaviour {
 
 	private void UpdateBlackBars(PlayerController ctrl)
 	{
-		if (ctrl.CinematicAirTime > 0f || ctrl.IsFalling) {
+		if (ctrl.CinematicAirTime > 0f || ctrl.HasFallen) {
 			blackBarAmount = Mathf.Clamp01 (blackBarAmount + Time.deltaTime);
 		} else {
 			blackBarAmount = Mathf.Clamp01 (blackBarAmount - Time.deltaTime * 3f);

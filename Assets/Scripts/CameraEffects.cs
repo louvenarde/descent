@@ -98,7 +98,7 @@ public class CameraEffects : MonoBehaviour {
 			vignetteChroma.enabled = false;
 		}
 
-		if (ctrl && ctrl.IsFalling) {
+		if (ctrl && ctrl.HasFallen) {
 			saturation.SaturationAmount01 = 0f;
 		}
 		else
@@ -110,7 +110,7 @@ public class CameraEffects : MonoBehaviour {
 
 	private void UpdateDof(PlayerController ctrl)
 	{
-		if (ctrl.IsFalling) {
+		if (ctrl.HasFallen) {
 			dofAmount = 1f;
 		}
 		else if (!chronometer.IsRunning ()) {

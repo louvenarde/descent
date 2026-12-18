@@ -29,6 +29,16 @@ public class Jukebox : MonoBehaviour {
 
 	private float airTimeDelta = 0f;
 
+	void Awake()
+	{
+		for (int i = 0; i < drumTracks.Length; i++) {
+			if (drumTracks [i]) {
+				drumTracks [i].volume = 0f;
+			}
+		}
+
+	}
+
 	void Start()
 	{
 //		mixer = mixer.
@@ -66,7 +76,7 @@ public class Jukebox : MonoBehaviour {
 	private void UpdateBlend(PlayerController controller)
 	{
 
-		if (controller.IsFalling) {
+		if (controller.HasFallen) {
 			blend = 0f;
 		} else {
 			float speedAmount01 = controller.GetStableSpeedAmount ();
