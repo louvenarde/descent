@@ -829,21 +829,25 @@ public class PlayerController : MonoBehaviour
 	{
 		if (waitingForMetaKeyRelease) {
 			waitingForMetaKeyRelease =
-				!input.IsPressingStart () &&
-			!input.IsPressingSelect ();
+				input.IsPressingStart() ||
+				input.IsPressingSelect ();
 		}
 
 		if (!waitingForMetaKeyRelease) {
 			if (input.IsPressingStart ()) {
 				Game.i.RestartLevel ();
-			}
+                waitingForMetaKeyRelease = true;
+            }
 
 			if (input.IsPressingSelect ()) {
 				DebugPlayerInfoUI debugUI = FindObjectOfType<DebugPlayerInfoUI> ();
 				if (debugUI) {
 					debugUI.ShouldShow = !debugUI.ShouldShow;
 				}
-			}
+
+				waitingForMetaKeyRelease = true;
+
+            }
 		}
 	}
 
